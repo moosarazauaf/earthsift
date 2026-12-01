@@ -5,6 +5,23 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.55] - 2026-12-01
+
+### Fixed
+- Clicking a NASA event marker opens its card instead of "What's here", and a new
+  card replaces the old one.
+- People counts retry and fall back to the same file on its storage origin when the
+  connection drops, and reuse the area's cells: the rise count took 219 s, now about 1 s
+  once the area's people have been counted.
+- The printed report waits up to two minutes for its readings and leaves out buttons.
+- Phones: the timeline shrinks while a panel is open, panels are opaque, and Sentri no
+  longer covers the opening screen.
+- Live console: readable switched-off feeds, no endless "…" on Satellites.
+- Wrapped button rows, stretched labels, mismatched corners, doubled legal titles.
+
+### Changed
+- Dependencies updated within their ranges; NASA EONET added to the privacy and terms pages.
+
 ## [0.2.0-alpha.54] - 2026-11-23
 
 ### Added

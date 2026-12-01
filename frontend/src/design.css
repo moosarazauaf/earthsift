@@ -7,7 +7,7 @@
 @media screen and (prefers-contrast: no-preference) {
   :root {
     --bg: #070a0e;
-    --panel: rgba(11, 15, 20, 0.94);
+    --panel: #0b0f14;
     --panel-solid: #0c1116;
     --raised: #121920;
     --raised-strong: #1b252e;
@@ -89,10 +89,8 @@
   .topbar nav button.on { color: #fff; background: var(--raised-strong); border-color: transparent; }
 
   /* ---- segmented controls and tabs ---- */
-  .seg { gap: 0; }
-  .seg button { min-height: 28px; padding-block: 3px; border-radius: 0; margin-left: -1px; }
-  .seg button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
-  .seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .seg { gap: 3px; }
+  .seg button { min-height: 28px; padding-block: 3px; border-radius: var(--radius); }
   .seg button.on { position: relative; z-index: 1; }
   .area-tabs { position: sticky; top: 0; gap: 0; padding: 0; background: var(--panel-solid); border-bottom: 1px solid var(--line-strong); }
   .area-tabs button, .area-tabs button:hover:not(:disabled) { min-height: 34px; padding-inline: 1px; font-size: 12px; text-overflow: clip; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); }
@@ -131,6 +129,9 @@
   .problems .who { display: inline-flex; align-items: center; gap: 5px; }
   .problems .who .ui-icon { color: var(--cyan); }
   .intro-ask input { min-height: 34px; }
+  .options button, .intro-ask input, .intro-ask button, .agent, .agent form button, .agent textarea, .agent .chip, .agent-card, .agent .msg .bubble, .tabs .count, .panel[aria-label="Layers"] label.check { border-radius: var(--radius); }
+  .panel[aria-label="Layers"] label.check:has(input:checked) { background: rgba(79, 209, 224, 0.12); }
+  .kind { align-self: center; flex: none; width: auto; }
 
   /* ---- Sentri ---- */
   .sentri { image-rendering: auto; }
@@ -162,6 +163,9 @@
     background-repeat: no-repeat;
   }
 
+  /* An open card needs the space beside it. */
+  .app:has(.district-card) .sentri-launcher span { display: none; }
+
   /* ---- Live console ---- */
   .live-hud {
     position: fixed; left: 50%; top: calc(var(--top) + 8px); transform: translateX(-50%); z-index: 5;
@@ -175,10 +179,12 @@
   @keyframes hud-pulse { 50% { opacity: 0.25; } }
   .live-hud .hud-feed {
     display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 8px; white-space: nowrap; background: none;
-    border: 0; border-right: 1px solid var(--line); border-radius: 0; color: var(--muted); opacity: 0.55; font-weight: 500;
+    border: 0; border-right: 1px solid var(--line); border-radius: 0; color: var(--muted); font-weight: 500;
   }
   .live-hud .hud-feed:last-child { border-right: 0; }
-  .live-hud .hud-feed.on { color: var(--text); opacity: 1; }
+  .live-hud .hud-feed:not(.on) span { text-decoration: line-through; text-decoration-color: rgba(145, 160, 173, 0.5); }
+  .live-hud .hud-feed:not(.on) svg { opacity: 0.4; }
+  .live-hud .hud-feed.on { color: var(--text); }
   .live-hud .hud-feed:hover:not(:disabled) { background: var(--raised-strong); border-color: var(--line); }
   .live-hud .hud-feed b { color: var(--cyan); font-weight: 650; }
   .live-hud .hud-feed:not(.on) b { color: inherit; }
@@ -188,6 +194,12 @@
 /* The phone top bar has two rows; the older golden-ratio pass had reset its height to one. */
 @media screen and (max-width: 800px) {
   :root { --top: 92px; }
+  /* A sheet needs the room: it is opaque, and the timeline keeps only the year and its track until it is collapsed. */
+  .panel { background: var(--panel-solid); }
+  .app:has(.panel.right:not(.collapsed)) { --bottom: 76px; }
+  .app:has(.panel.right:not(.collapsed)) .timeline-compare { display: none; }
+  .panel.left .panel-toggle { gap: 8px; }
+  .app:has(.intro) .sentri-launcher, .app:has(.intro) .panel.left { display: none; }
   .grid-overlay { display: none; }
   .live-hud { top: calc(var(--top) + 3px); left: 8px; right: 8px; transform: none; max-width: none; }
 }
@@ -195,3 +207,10 @@
   .live-hud { max-width: calc(100vw - 24px); }
   .app:has(.panel.left:not(.collapsed)) .live-hud, .app:has(.panel.right:not(.collapsed)) .live-hud { max-width: calc(100vw - 720px); }
 }
+
+/* The printed report is the overview alone. */
+@media print {
+  .live-hud, .sentri-launcher, .agent, .whats-here, .first-visit, .district-card, .readout { display: none !important; }
+  .panel.right button:not(.story-row), .panel.right .field:has(.seg), .panel.right .sources > summary, .panel.right section:has(.quick-runs), .figure-tools { display: none !important; }
+}
+@page { margin: 13mm; }

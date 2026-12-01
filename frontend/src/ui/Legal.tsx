@@ -13,7 +13,6 @@ function LegalContent({ page }: { page: LegalPage }) {
   if (page === "privacy") {
     return (
       <div className="legal-content">
-        <h2>{t("legal.privacy.title")}</h2>
         <p className="legal-updated">{t("legal.privacy.updated", { date: "2026-10-24" })}</p>
 
         <section>
@@ -50,7 +49,7 @@ function LegalContent({ page }: { page: LegalPage }) {
           <ul>
             <li><strong>OpenStreetMap Nominatim</strong> — {t("legal.privacy.sections.thirdParty.items.nominatim")}</li>
             <li><strong>Esri</strong> — {t("legal.privacy.sections.thirdParty.items.esri")}</li>
-            <li><strong>USGS / GDACS</strong> — {t("legal.privacy.sections.thirdParty.items.usgs")}</li>
+            <li><strong>USGS / GDACS / NASA EONET</strong> — {t("legal.privacy.sections.thirdParty.items.usgs")}</li>
             <li><strong>Microsoft Planetary Computer</strong> — {t("legal.privacy.sections.thirdParty.items.pc")}</li>
             <li><strong>Open-Meteo</strong> — {t("legal.privacy.sections.thirdParty.items.meteo")}</li>
             <li><strong>NASA, Copernicus, EUMETSAT, AWS Terrain Tiles, Source Cooperative, CelesTrak, ISRIC SoilGrids</strong> — {t("legal.privacy.sections.thirdParty.items.layers")}</li>
@@ -100,7 +99,6 @@ function LegalContent({ page }: { page: LegalPage }) {
   if (page === "cookies") {
     return (
       <div className="legal-content">
-        <h2>{t("legal.cookies.title")}</h2>
         <p className="legal-updated">{t("legal.cookies.updated", { date: "2026-10-24" })}</p>
 
         <section>
@@ -152,7 +150,6 @@ function LegalContent({ page }: { page: LegalPage }) {
   // Terms of Service
   return (
     <div className="legal-content">
-      <h2>{t("legal.terms.title")}</h2>
       <p className="legal-updated">{t("legal.terms.updated", { date: "2026-10-24" })}</p>
 
       <section>

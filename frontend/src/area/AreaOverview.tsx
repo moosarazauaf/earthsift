@@ -77,13 +77,13 @@ function Overview() {
   useEffect(() => setVisited(new Set([useStore.getState().areaTab])), [aoi]);
   useEffect(() => setVisited((v) => (v.has(tab) ? v : new Set([...v, tab]))), [tab]);
   const shown = (id: AreaTab) => printing || visited.has(id);
-  // The printed report holds every tab: load them all, wait for their readings (up to 40 s), then print.
+  // The printed report holds every tab: load them all, wait for their readings (up to two minutes), then print.
   const printReport = () => {
     setPrinting(true);
     const started = Date.now();
     const wait = () => {
       const busy = document.querySelector(".panel.right [role=status]");
-      if (busy && Date.now() - started < 40_000) { setTimeout(wait, 1000); return; }
+      if (busy && Date.now() - started < 120_000) { setTimeout(wait, 1000); return; }
       window.print();
       setPrinting(false);
     };

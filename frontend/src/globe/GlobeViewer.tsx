@@ -67,11 +67,11 @@ export function GlobeViewer() {
           return;
         }
         if (id?.startsWith("quake:")) {
-          state.set({ selectedQuake: [...(state.quakes ?? []), ...state.minorQuakes].find((q) => `quake:${q.id}` === id) ?? null });
+          state.set({ selectedQuake: [...(state.quakes ?? []), ...state.minorQuakes].find((q) => `quake:${q.id}` === id) ?? null, selectedEvent: null, whatsHere: null });
           return;
         }
         if (id?.startsWith("event:")) {
-          state.set({ selectedEvent: state.events?.find((e) => `event:${e.id}` === id) ?? null });
+          state.set({ selectedEvent: state.events?.find((e) => `event:${e.id}` === id) ?? null, selectedQuake: null, whatsHere: null });
           return;
         }
         if (id?.startsWith("air:")) {
@@ -99,7 +99,7 @@ export function GlobeViewer() {
       (lon, lat) => {
         const s = useStore.getState();
         // Only where the globe is being browsed; analyses use clicks for their own outlines.
-        if (["explore", "live", "area"].includes(s.mode) && !s.selectedStory && !s.selectedAlert) s.set({ whatsHere: { lon, lat }, introOpen: false });
+        if (["explore", "live", "area"].includes(s.mode) && !s.selectedStory && !s.selectedAlert) s.set({ whatsHere: { lon, lat }, selectedQuake: null, selectedEvent: null, introOpen: false });
       },
     );
     const onKey = (event: KeyboardEvent) => {

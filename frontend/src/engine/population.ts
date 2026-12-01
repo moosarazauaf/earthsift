@@ -14,6 +14,8 @@ import type { EngineHooks } from "./common";
 import { projectAoi, transformer } from "./geo";
 
 const URL = "https://data.source.coop/cboettig/population/ghs-pop-2020-cog.tif";
+/** The same file on the storage behind it, for when the first host drops the connection. */
+const MIRROR = "https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/cboettig/population/ghs-pop-2020-cog.tif";
 /** Cells read at most; above this the next coarser overview is used. */
 const MAX_CELLS = 1_000_000;
 
@@ -93,10 +95,34 @@ export function formatPeople(n: number): string {
 
 let tiff: Promise<GeoTIFF> | null = null;
 
+/** `read` from the first source that answers, in order; the last error when none do. */
+export async function firstThatAnswers<T>(sources: string[], read: (url: string) => Promise<T>, stopped = () => false): Promise<T> {
+  let failure: unknown;
+  for (const url of sources) {
+    try { return await read(url); } catch (e) { failure = e; if (stopped()) break; }
+  }
+  throw failure;
+}
+
+let last: { key: string; window: ReturnType<typeof loadWindow> } | null = null;
+
+/** The last area's cells are kept, so counting people on part of it again needs no second download. */
+function readWindow(geometry: AoiGeometry, hooks: EngineHooks): ReturnType<typeof loadWindow> {
+  const key = JSON.stringify(geometry);
+  if (last?.key === key) return last.window;
+  const window = loadWindow(geometry, hooks);
+  last = { key, window };
+  window.catch(() => { if (last?.window === window) last = null; });
+  return window;
+}
+
+const loadWindow = (geometry: AoiGeometry, hooks: EngineHooks) =>
+  firstThatAnswers([URL, MIRROR, URL], (url) => readFrom(url, geometry, hooks).catch((e: unknown) => { tiff = null; throw e; }), () => !!hooks.signal?.aborted);
+
 /** The population cells over the area's bounds, at the finest level within budget. */
-async function readWindow(geometry: AoiGeometry, hooks: EngineHooks) {
+async function readFrom(url: string, geometry: AoiGeometry, hooks: EngineHooks) {
   hooks.progress({ stage: "ACQUIRING_DATA", done: 0, total: 1, detail: "Reading the population grid" });
-  tiff ??= fromUrl(URL).catch((e: unknown) => { tiff = null; throw e; });
+  tiff ??= fromUrl(url);
   const file = await tiff;
   const base = await file.getImage(0);
   const [x0, , , y1] = base.getBoundingBox() as [number, number, number, number];

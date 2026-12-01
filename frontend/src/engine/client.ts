@@ -9,7 +9,7 @@ import type { EngineResult, WorkerMessage, WorkerRequest } from "./worker";
 import type { CoverRequest, CoverResult } from "./cover";
 import type { ExposureRequest, ExposureResult, PopulationRequest, PopulationResult } from "./population";
 
-export const SOFTWARE_VERSION = "0.2.0-alpha.54";
+export const SOFTWARE_VERSION = "0.2.0-alpha.55";
 export type Quality = "fast" | "balanced" | "detailed";
 
 export interface DeviceProfile {
@@ -111,20 +111,27 @@ export function runInBrowser(job: WorkerRequest, device: DeviceProfile, onProgre
 
 /** Land cover for the area overview: a quick worker job outside the analysis queue, so it never replaces a result. */
 /** A count read in its own worker so the globe stays smooth; the result has no map, so it is passed through as is. */
+let idle: Worker | null = null; // the last finished counter, kept with its open grid for the next count
 function countJob<T>(job: WorkerRequest): { promise: Promise<T>; cancel: () => void } {
-  const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  const worker = idle ?? new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  idle = null;
+  let finished = false;
+  const release = () => {
+    finished = true;
+    if (idle) worker.terminate(); else idle = worker;
+  };
   const promise = new Promise<T>((resolve, reject) => {
     worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
       const message = event.data;
       if (message.type === "progress") return;
-      worker.terminate();
-      if (message.type === "error") reject(new Error(message.message));
-      else resolve(message.result as unknown as T);
+      if (message.type === "error") { finished = true; worker.terminate(); reject(new Error(message.message)); }
+      else { release(); resolve(message.result as unknown as T); }
     };
-    worker.onerror = () => { worker.terminate(); reject(new Error("The population grid could not be read.")); };
+    worker.onerror = () => { finished = true; worker.terminate(); reject(new Error("The population grid could not be read.")); };
   });
   worker.postMessage(job);
-  return { promise, cancel: () => worker.terminate() };
+  // A finished worker may already be counting something else, so a late cancel must not stop it.
+  return { promise, cancel: () => { if (!finished) worker.terminate(); } };
 }
 
 /** People in an area (GHS-POP 2020). */
