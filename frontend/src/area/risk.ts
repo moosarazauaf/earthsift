@@ -18,6 +18,34 @@ export const RISE_M = 10;
 
 export type Level = "high" | "medium" | "low";
 export interface RiskItem { hazard: "flood" | "torrent" | "landslide" | "week"; level: Level; title: string; text: string }
+
+/**
+ * How the two flood ratings did on 94 random 10 km squares in Pakistan, against the 2022 floods: areas that
+ * flooded (at least 5% newly under water) out of areas given each rating. Kept in step with docs/validation by a test.
+ */
+export const TRACK_RECORD: Record<"flood" | "torrent", Partial<Record<Level, [flooded: number, rated: number]>>> = {
+  flood: { high: [18, 18], medium: [3, 8], low: [3, 68] },
+  torrent: { medium: [4, 11], low: [20, 83] },
+};
+export const VALIDATION_URL = "https://github.com/moosarazauaf/earthsift/blob/main/docs/VALIDATION.md";
+
+/** A middle flood rating was right less than half the time, so it asks for a check instead of claiming some risk. */
+export function levelWord(r: Pick<RiskItem, "hazard" | "level">, long = false): string {
+  if (r.level !== "medium") return r.level === "high" ? "High" : "Low";
+  return r.hazard === "flood" || r.hazard === "torrent" ? (long ? "Worth checking" : "Check") : "Some";
+}
+
+/** The tested record of a rating in one sentence; null where there is nothing to test (the forecast). */
+export function trackRecord(r: Pick<RiskItem, "hazard" | "level">): string | null {
+  if (r.hazard === "landslide") return "Not yet tested against past landslides.";
+  if (r.hazard === "week") return null;
+  const n = TRACK_RECORD[r.hazard][r.level];
+  if (!n) return null;
+  const rated = `${n[0]} of ${n[1]} areas rated "${levelWord(r, true)}"`;
+  return r.hazard === "torrent" && r.level === "low"
+    ? `Not a sign of safety: in Pakistan's 2022 floods, ${rated} here flooded anyway, from any cause.`
+    : `Tested on Pakistan's 2022 floods: ${rated} flooded.`;
+}
 export interface HighGround { lon: number; lat: number; km: number; direction: string; aboveM: number }
 
 const DIRECTIONS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
@@ -61,7 +89,7 @@ const distance = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.
 /**
  * Hill torrents: flat ground with mountains close by, which send flash floods onto the plain in heavy rain
  * (Rajanpur below the Sulaiman range in 2022). Thresholds chosen on 14 towns (docs/VALIDATION.md), so the
- * rating stops at "Some": it is a prompt to look, not a finding.
+ * rating stops at "Worth checking": it is a prompt to look, not a finding.
  */
 export const TORRENT = { flat: 0.3, rise: 800 };
 

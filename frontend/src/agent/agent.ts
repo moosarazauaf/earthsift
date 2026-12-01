@@ -30,7 +30,7 @@ import { geometryBounds } from "../globe/Globe";
 import { getGlobe } from "../globe/GlobeViewer";
 import { isS1Script, lintGeeScript } from "./geeLint";
 import { fetchOutlook, warnings } from "../area/outlook";
-import { RISK_SOURCES, riskCheck } from "../area/risk";
+import { RISK_SOURCES, levelWord, riskCheck, trackRecord } from "../area/risk";
 import { riseOverlay } from "../area/rise";
 import { fetchFieldHours, heatWindows, sprayWindows, windowText } from "../area/fieldwork";
 import { type Finding, checkFloodPlan } from "./s1checks";
@@ -486,13 +486,12 @@ async function riskCheckTool(a: Record<string, unknown>): Promise<ToolResult> {
   const [w, s, e, n] = geometryBounds(area.geometry);
   const check = await riskCheck(area.geometry, (s + n) / 2, (w + e) / 2);
   if (!check.items.length) return failed(`The risk check could not read any data for ${area.label}. Try again in a moment.`);
-  const word = { high: "high", medium: "some", low: "low" } as const;
   // For flood-prone ground, a straight line to the higher ground, with its distance and elevation profile.
   const showWay = check.ground && check.items.some((r) => r.hazard === "flood" && r.level !== "low");
   if (showWay) useStore.getState().set({ measure: [[(w + e) / 2, (s + n) / 2], [check.ground!.lon, check.ground!.lat]] });
   return {
     result: JSON.stringify({ area: area.label, ratings: check.items.map((r) => ({ hazard: r.hazard, level: r.level })) }),
-    say: `Risk check for ${area.label}: ${check.items.map((r) => `${r.title.toLowerCase()} ${word[r.level]}`).join(", ")}. Details below and in the side panel.${showWay ? " The line on the map leads to the nearest higher ground." : ""}`,
+    say: `Risk check for ${area.label}: ${check.items.map((r) => `${r.title.toLowerCase()} ${levelWord(r, true).toLowerCase()}`).join(", ")}. Details below and in the side panel.${showWay ? " The line on the map leads to the nearest higher ground." : ""}`,
     card: {
       kind: "facts", title: `Risk check, ${area.label}`,
       lines: [
@@ -500,7 +499,7 @@ async function riskCheckTool(a: Record<string, unknown>): Promise<ToolResult> {
         `Measured: flat ground ${pctOr(check.signals.flat)}; land rises ${check.signals.nearbyRise === null ? "not read" : `${Math.round(check.signals.nearbyRise).toLocaleString("en")} m`} within 50 km; the centre point was water in ${check.signals.centreWater === null ? "not read" : `${check.signals.centreWater}%`} of views since 1984`,
         RISK_SOURCES,
       ],
-      findings: check.items.map((r) => ({ level: r.level === "low" ? "ok" : r.level === "high" ? "error" : "warn", text: `${r.title}: ${r.text}` })),
+      findings: check.items.map((r) => ({ level: r.level === "low" ? "ok" : r.level === "high" ? "error" : "warn", text: `${r.title}: ${r.text} ${trackRecord(r) ?? ""}`.trim() })),
     },
     next: ["Show water since 1984 here", "Slope map here", "How many people live here?"],
   };

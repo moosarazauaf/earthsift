@@ -16,6 +16,10 @@ check, run on the live site on 19 November 2026 (release 0.2.0-alpha.44).
 > not the town centre, whose own square may read differently. Place search now
 > prefers the taluka and names the district (release 0.2.0-alpha.48).
 
+> **Wording, 1 December 2026.** The middle flood and torrent rating, called
+> **Some** throughout this document, is shown in the app as **Worth checking**
+> from release 0.2.0-alpha.57, with these counts beside each rating.
+
 ## Design
 
 The rating reads JRC Global Surface Water, which ends in **2021**. The 2022
@@ -272,3 +276,18 @@ rated High flooded (100%, interval 82 to 100%), but only 3 of the 8 rated Some
 did (38%, interval 14 to 69%). All 5 false alarms in the Flooding rating were rated
 Some. The limits in sprint 3 still apply: the truth is our own radar map, for
 one event in one region.
+
+## Sprint 5: what the app says now
+
+Counted over both draws (94 Pakistan squares, at least 5% newly under water):
+
+| Rating | High | Middle | Low |
+|---|---|---|---|
+| Flooding | 18 of 18 flooded | 3 of 8 | 3 of 68 |
+| Hill torrents | never given | 4 of 11 | 20 of 83 |
+
+The torrent rating barely separates the two groups (36% against 24%), and the
+count is of flooding from any cause, not of torrents alone. The app therefore says
+its Low is not a sign of safety, and the rating no longer decides which of two
+places is called safer. A test in `frontend/src/area/trackRecord.test.ts` fails if
+the counts shown ever differ from the saved results.

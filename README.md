@@ -73,7 +73,9 @@ your own question and it goes straight to Sentri.
 ### 🏡 Is this land safe? The risk check
 At the top of every area overview, and from Sentri (*"Is Nowshera safe?"*,
 *"Has Sukkur flooded before?"*, *"flood risk of Charsadda"*), each hazard gets
-one word, **High**, **Some** or **Low**, before any detail:
+one word before any detail. Flooding and hill torrents are **High**,
+**Worth checking** or **Low**; landslides and the week ahead are **High**,
+**Some** or **Low**. Beside each rating is how it did when tested:
 
 - **Flooding**: how much of the area has been under water only some of the
   time since 1984 (JRC Global Surface Water): floodplain that has flooded
@@ -415,8 +417,9 @@ install icon in the address bar).
   Pakistan floods on 94 random 10 km squares: it flagged 21 of 24 flooded
   squares (recall 88%, 95% interval 69 to 96%), and 21 of the 26 squares it
   flagged did flood (81%, 62 to 91%). All 18 rated High flooded, but only 3 of
-  the 8 rated Some did. The separate Hill torrents rating is
-  weaker: 4 of the 11 squares it flagged flooded. See
+  the 8 rated Worth checking did. The separate Hill torrents rating is
+  weak: 4 of the 11 squares it flagged flooded, and so did 20 of the 83 it
+  rated Low. See
   [docs/VALIDATION.md](docs/VALIDATION.md).
 - The risk check's flood history ends in 2021 and misses floods that came and
   went between satellite images, under cloud, or in town streets. It is a

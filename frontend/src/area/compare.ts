@@ -9,7 +9,7 @@ import { landCoverInBrowser, PIXEL_BUDGET, populationInBrowser } from "../engine
 import { formatPeople } from "../engine/population";
 import { geometryInfo } from "./gis";
 import { fetchClimate } from "./climate";
-import { type RiskItem, riskCheck } from "./risk";
+import { type RiskItem, riskCheck, levelWord } from "./risk";
 import { fetchSolar } from "./solar";
 
 export interface PlaceFacts {
@@ -46,13 +46,12 @@ export async function readPlace(geometry: AoiGeometry, label: string): Promise<P
   };
 }
 
-const WORD = { high: "high", medium: "some", low: "low" } as const;
 const blank = "not read";
 
-/** One line per question: "Flooding: Lahore some · Islamabad low". */
+/** One line per question: "Flooding: Lahore worth checking · Islamabad low". */
 export function compareLines(a: PlaceFacts, b: PlaceFacts): string[] {
   const pair = (fa: (p: PlaceFacts) => string) => `${a.label} ${fa(a)} · ${b.label} ${fa(b)}`;
-  const risk = (hazard: RiskItem["hazard"]) => (p: PlaceFacts) => { const r = p.risks.find((x) => x.hazard === hazard); return r ? WORD[r.level] : blank; };
+  const risk = (hazard: RiskItem["hazard"]) => (p: PlaceFacts) => { const r = p.risks.find((x) => x.hazard === hazard); return r ? levelWord(r, true).toLowerCase() : blank; };
   return [
     `Flooding since 1984: ${pair(risk("flood"))}`,
     `Hill torrents: ${pair(risk("torrent"))}`,
@@ -66,20 +65,23 @@ export function compareLines(a: PlaceFacts, b: PlaceFacts): string[] {
   ];
 }
 
+/** The forecast passes, and the torrent rating is too weak a predictor to decide which place is safer. */
+const decides = (r: RiskItem) => r.hazard === "flood" || r.hazard === "landslide";
+
 /** The plain differences worth saying first: where one place is clearly riskier. */
 export function verdict(a: PlaceFacts, b: PlaceFacts): string {
   const rank = { high: 2, medium: 1, low: 0 } as const;
-  const score = (p: PlaceFacts) => p.risks.filter((r) => r.hazard !== "week").reduce((s, r) => s + rank[r.level], 0);
+  const score = (p: PlaceFacts) => p.risks.filter(decides).reduce((s, r) => s + rank[r.level], 0);
   const sa = score(a), sb = score(b);
   if (!a.risks.length || !b.risks.length) return "The risk check could not be read for both places.";
   if (sa === sb) {
-    const worst = (p: PlaceFacts) => p.risks.filter((r) => r.hazard !== "week" && r.level !== "low").map((r) => r.title.toLowerCase());
+    const worst = (p: PlaceFacts) => p.risks.filter((r) => decides(r) && r.level !== "low").map((r) => r.title.toLowerCase());
     const wa = worst(a), wb = worst(b);
     if (!wa.length && !wb.length) return `${a.label} and ${b.label} both have low flood and landslide risk.`;
     if (wa.join() === wb.join()) return `${a.label} and ${b.label} carry about the same risk: ${wa.join(" and ")}.`;
     return `Different risks: ${a.label}'s is ${wa.join(" and ") || "low"}, ${b.label}'s is ${wb.join(" and ") || "low"}.`;
   }
   const [safer, riskier] = sa < sb ? [a, b] : [b, a];
-  const why = riskier.risks.filter((r) => r.hazard !== "week" && rank[r.level] > rank[safer.risks.find((x) => x.hazard === r.hazard)?.level ?? "low"]).map((r) => r.title.toLowerCase());
+  const why = riskier.risks.filter((r) => decides(r) && rank[r.level] > rank[safer.risks.find((x) => x.hazard === r.hazard)?.level ?? "low"]).map((r) => r.title.toLowerCase());
   return `${safer.label} is the safer ground: ${riskier.label} has more ${why.join(" and ")} risk.`;
 }

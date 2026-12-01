@@ -30,7 +30,7 @@ import { LegendBar } from "../analysis/charts";
 import { AreaChoices } from "../analysis/AreaPrompt";
 import { Figure } from "../ui/Figure";
 import { type WaterHistory as WaterShares, fetchWaterHistory } from "./waterHistory";
-import { type RiskCheck, RISK_SOURCES, riskCheck } from "./risk";
+import { type RiskCheck, RISK_SOURCES, VALIDATION_URL, levelWord, riskCheck, trackRecord } from "./risk";
 import { RISES, type RiseResult, riseOverlay } from "./rise";
 import { type Hour, WET_BULB_DANGER, WET_BULB_HEAVY, fetchFieldHours, heatWindows, sprayWindows, windowText } from "./fieldwork";
 import { type SolarProfile, YIELD_FACTOR, fetchSolar } from "./solar";
@@ -240,8 +240,6 @@ function CompareWith({ label }: { label: string }) {
 
 // ---- risk check -------------------------------------------------------------------------------
 
-const LEVEL_WORD = { high: "High", medium: "Some", low: "Low" } as const;
-
 /** Flooding, landslides and the coming week, each rated in a word, before any detail. */
 function RiskSection({ lat, lon }: { lat: number; lon: number }) {
   const aoi = useStore((s) => s.aoi)!;
@@ -261,8 +259,8 @@ function RiskSection({ lat, lon }: { lat: number; lon: number }) {
           <ul className="risks">
             {check.items.map((r) => (
               <li key={r.hazard} className={`risk ${r.level}`}>
-                <span className="level">{LEVEL_WORD[r.level]}</span>
-                <span><strong>{r.title}</strong> {r.text}</span>
+                <span className="level" title={levelWord(r, true)}>{levelWord(r)}</span>
+                <span><strong>{r.title}</strong> {r.text}{trackRecord(r) && <small className="record">{trackRecord(r)}</small>}</span>
               </li>
             ))}
           </ul>
@@ -273,10 +271,10 @@ function RiskSection({ lat, lon }: { lat: number; lon: number }) {
           )}
           <button className="link" onClick={() => {
             const c = useStore.getState().pickCentre ?? [lon, lat];
-            const lines = check.items.map((r) => `${r.title}: ${LEVEL_WORD[r.level]}. ${r.text}`);
+            const lines = check.items.map((r) => `${r.title}: ${levelWord(r, true)}. ${r.text} ${trackRecord(r) ?? ""}`.trim());
             void shareText(`Risk check, ${aoi.label}`, overviewLink(c, useStore.getState().pickSizeKm), `Risk check for ${aoi.label} (Earthsift, satellite data):\n${lines.join("\n")}`);
           }}>Share this risk check</button>
-          <details className="sources"><summary>Sources and limits</summary><p className="muted">{RISK_SOURCES}</p></details>
+          <details className="sources"><summary>Sources and limits</summary><p className="muted">{RISK_SOURCES} <a href={VALIDATION_URL} target="_blank" rel="noreferrer">How the ratings were tested</a></p></details>
         </>
       )}
     </section>

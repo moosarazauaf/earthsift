@@ -121,6 +121,8 @@
   .risk.medium .level { color: #eec06a; border-color: #94702a; background: rgba(224, 169, 59, 0.12); }
   .risk.low .level { color: #7fd6ad; border-color: #2f7a58; background: rgba(79, 191, 139, 0.12); }
 
+  .risk .record { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+
   /* ---- opening screen ---- */
   .problems button { background: var(--raised); border-color: var(--line); border-radius: var(--radius); }
   .problems button:hover:not(:disabled) { background: var(--raised-strong); border-color: var(--cyan); }

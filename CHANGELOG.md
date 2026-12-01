@@ -5,6 +5,17 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.57] - 2026-12-01
+
+### Changed
+- **Honest risk ratings.** The middle flood and hill-torrent rating is now "Worth
+  checking" instead of "Some", and each rating shows how it did when tested: in the
+  card, the shared text, the printed report and Sentri's answer, with a link to the method.
+- A Low hill-torrent rating now says it is not a sign of safety: 20 of 83 areas so
+  rated flooded in 2022 anyway.
+- The hill-torrent rating no longer decides which of two places is called safer.
+- A test fails if the counts shown differ from the saved results.
+
 ## [0.2.0-alpha.56] - 2026-12-01
 
 ### Fixed

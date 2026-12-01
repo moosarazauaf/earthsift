@@ -59,7 +59,7 @@ describe("heights inside an area", () => {
 
 describe("hill torrents", () => {
   const torrent = (flat: number, nearbyRise: number) => rateRisks({ flat, nearbyRise }).find((r) => r.hazard === "torrent")!;
-  it("flags flat ground below nearby mountains, at most as Some", () => {
+  it("flags flat ground below nearby mountains, at most as worth checking", () => {
     expect(torrent(0.32, 1377).level).toBe("medium"); // Rajanpur, below the Sulaiman range
     expect(torrent(0.67, 214).level).toBe("low"); // Faisalabad: flat, but no mountains
     expect(torrent(0, 2103).level).toBe("low"); // Murree: mountains, but no plain for water to spread on

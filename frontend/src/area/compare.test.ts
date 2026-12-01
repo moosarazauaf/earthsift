@@ -25,6 +25,13 @@ describe("comparing two places", () => {
     expect(lines[7]).toContain("June, highs of 41 °C");
   });
 
+  it("does not let the weak torrent rating decide which place is safer", () => {
+    const a = place("A", "low", "low");
+    const torrent = { hazard: "torrent" as const, level: "medium" as const, title: "Hill torrents", text: "" };
+    expect(verdict({ ...a, risks: [...a.risks, torrent] }, place("B", "low", "low"))).toBe("A and B both have low flood and landslide risk.");
+    expect(compareLines({ ...a, risks: [...a.risks, torrent] }, place("B", "low", "low"))[1]).toContain("A worth checking");
+  });
+
   it("names the safer ground and why", () => {
     expect(verdict(place("Sukkur", "high", "low"), place("Lahore", "medium", "low"))).toBe("Lahore is the safer ground: Sukkur has more flooding risk.");
     expect(verdict(place("A", "low", "low"), place("B", "low", "low"))).toBe("A and B both have low flood and landslide risk.");
