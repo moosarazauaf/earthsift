@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ICON_MAX, ICON_MIN, PHI, iconBasePx, iconPx, iconWeight, spreadOffsets } from "./pixelMarkers";
+import { ICON_FLOOR, ICON_MAX, ICON_MIN, PHI, iconBasePx, iconPx, iconWeight, spreadOffsets } from "./pixelMarkers";
 
 describe("spreading markers drawn on top of each other", () => {
   it("leaves lone and off-screen markers in place and fans out an overlapping group in a ring", () => {
@@ -34,6 +34,6 @@ describe("icon size follows the zoom", () => {
     expect(iconBasePx(100)).toBe(ICON_MAX);
     expect(iconBasePx(1e9)).toBe(ICON_MIN);
     expect(iconPx(iconBasePx(100), iconWeight(5))).toBe(ICON_MAX);
-    expect(iconPx(ICON_MIN, iconWeight(-5))).toBeCloseTo(ICON_MIN / Math.sqrt(PHI), 5);
+    expect(iconPx(ICON_MIN, iconWeight(-5))).toBe(ICON_FLOOR);
   });
 });

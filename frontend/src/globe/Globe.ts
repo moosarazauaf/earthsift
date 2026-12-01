@@ -43,7 +43,7 @@ import { type Satellite, positionAt, track } from "./satellites";
 import { SHADERS, type ViewMode } from "./viewModes";
 import { type WindField, advect, speedColour } from "./wind";
 import { EARTH_LAYERS } from "./earthToday";
-import { GDACS_HAZARD, ICON_MID, PHI, badge, iconBasePx, iconPx, iconWeight, spreadOffsets } from "./pixelMarkers";
+import { GDACS_HAZARD, ICON_MIN, PHI, badge, iconBasePx, iconPx, iconRes, iconWeight, spreadOffsets } from "./pixelMarkers";
 import type { Hazard } from "../news/types";
 import { WATER_TILES } from "../area/waterHistory";
 import type { SatRec } from "satellite.js";
@@ -754,7 +754,7 @@ export class Globe {
   private hoverLabel: Entity | null = null;
 
   /** The size all map icons share this frame, from the camera height. */
-  private iconBase: number = ICON_MID;
+  private iconBase: number = ICON_MIN;
 
   private lastCamera = new Cartesian3();
   private spreadTimer = 0;
@@ -771,7 +771,7 @@ export class Globe {
 
   /** A billboard's image and scale that follow the zoom; small sizes use a smaller drawing so they stay sharp. */
   private zoomIcon(position: Cartesian3, draw: (res: number) => HTMLCanvasElement, weight: number) {
-    const res = () => (iconPx(this.iconBase, weight) <= 17 ? 34 : 68);
+    const res = () => iconRes(iconPx(this.iconBase, weight));
     return {
       show: this.onNearSide(position),
       image: new CallbackProperty(() => draw(res()), false),
@@ -912,7 +912,7 @@ export class Globe {
       // Slightly above the ground so the dot is not cut by the globe; depth-tested, so the far side stays hidden.
       position: Cartesian3.fromDegrees(spot.lon, spot.lat, 2000),
       point: {
-        pixelSize: new CallbackProperty(() => (this.iconBase * (5 + Math.min(spot.aqi, 300) / 30)) / ICON_MID, false),
+        pixelSize: new CallbackProperty(() => (this.iconBase * (5 + Math.min(spot.aqi, 300) / 30)) / ICON_MIN, false),
         color: Color.fromCssColorString(spot.colour).withAlpha(0.9),
         outlineColor: Color.BLACK.withAlpha(0.5),
         outlineWidth: 1,
@@ -924,7 +924,8 @@ export class Globe {
   /** Earthquake markers; the ring grows with magnitude, which is also written beside it. */
   setQuakes(quakes: Quake[]) {
     for (const entity of this.quakeEntities) this.viewer.entities.remove(entity);
-    this.quakeEntities = quakes.map((quake) => {
+    // Strongest last, so they are drawn on top.
+    this.quakeEntities = [...quakes].reverse().map((quake) => {
       // The badge grows with magnitude (M4 smallest, M7 largest), which is also written above the strong ones.
       const weight = iconWeight((quake.magnitude - 5.5) / 1.5);
       const position = Cartesian3.fromDegrees(quake.lon, quake.lat);

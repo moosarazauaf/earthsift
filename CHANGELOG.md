@@ -5,6 +5,15 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.56] - 2026-12-01
+
+### Fixed
+- **Map icons keep their character at every zoom.** Zoomed out they had all become
+  the same ring; each now keeps its symbol, and its outline shows the family: disc for
+  ground, pentagon for fire and heat, square for water, hexagon for air, diamond for alerts.
+- Icons are 21 px from 2,000 km out (18 px at the least) and still at most 34 px.
+- Strong earthquakes are drawn over weak ones.
+
 ## [0.2.0-alpha.55] - 2026-12-01
 
 ### Fixed
