@@ -17,16 +17,31 @@ export interface Topic {
   points: string[];
   /** Store fields set when the page opens. */
   preset: Record<string, unknown>;
+  /** Questions people search, answered on the page and marked up for search engines. */
+  faq?: [question: string, answer: string][];
 }
 
 export const TOPICS: Topic[] = [
   {
     slug: "wind-map",
-    title: "Live Wind Map of the World, Animated | Earthsift",
-    description: "Free animated wind map: surface wind speed and direction worldwide, updated from weather models, on a 3D globe in your browser. No account.",
-    h1: "Live wind map of the world",
-    intro: "Watch the wind blowing across the planet right now. Particles drift with the current 10 m wind from Open-Meteo's weather models and are coloured by speed, from calm to gale.",
-    points: ["Wind speed and direction now, worldwide between 60° S and 70° N", "Animated flow on a 3D globe you can spin and zoom", "Combine with clouds, rain and air quality layers"],
+    title: "World Wind Map: Live 3D Wind Speed & Direction | Earthsift",
+    description: "Free real-time world wind map on a 3D globe: wind speed, gusts and direction anywhere, a 7-day forecast and wind rose, and global wind data as CSV.",
+    h1: "World wind map: live wind on a 3D globe",
+    intro: "A real-time wind map of the whole Earth. Particles drift with the current wind 10 m above the ground, coloured by speed from calm to gale. Click any place for its wind now, gusts and direction, the next 7 days hour by hour, a wind rose, and the numbers to download.",
+    points: [
+      "Live wind speed and direction worldwide, animated on a 3D globe you can spin and zoom",
+      "Click anywhere: wind now in km/h and m/s, gusts, the Beaufort scale and a 7-day hourly forecast",
+      "Wind rose for the week ahead, to see where the wind mostly comes from",
+      "World wind data to download: the global grid, or any place hour by hour, as CSV",
+      "Combine with clouds, rain and air quality layers; free, open source, no account",
+    ],
+    faq: [
+      ["Is this wind map real time?", "Yes, as far as weather models allow. The animated wind is the current hour from Open-Meteo's forecast models, refreshed every 15 minutes in the page. It is a model estimate, not a reading from a weather station."],
+      ["How do I see the wind at my location?", "Switch on the wind layer (it is on by default on this page) and click any place on the globe. A card shows the wind speed and gusts now, the direction it blows from, a 7-day hourly chart and a wind rose."],
+      ["Can I download world wind data?", "Yes. In the Layers panel, Download the world grid gives the current wind at 504 points every 10 degrees from 60 S to 70 N as CSV. For one place, click it and use Download hourly wind data for 7 days of hourly speed, gusts and direction."],
+      ["How accurate is it?", "Point forecasts use the best available model for each place, from about 1 to 25 km across, so valleys, coasts and city streets can differ. The animated flow is drawn from a 10 degree grid, which shows large weather systems such as storms and trade winds, not local gusts."],
+      ["Is it free?", "Yes. Earthsift is free and open source, runs in your browser and needs no account. Wind data is from Open-Meteo under CC BY 4.0."],
+    ],
     preset: { windOn: true },
   },
   {
@@ -203,8 +218,15 @@ export function topicPage(html: string, t: Topic): string {
   out = replace(out, /(<meta property="og:title" content=")[^"]*/, `$1${esc(t.title)}`);
   out = replace(out, /(<meta property="og:description" content=")[^"]*/, `$1${esc(t.description)}`);
   out = replace(out, /(<meta property="og:url" content=")[^"]*/, `$1${url}`);
-  out = replace(out, /(<main[^>]*>)[\s\S]*?(<\/main>)/, `$1<h1 style="color: #fff; font-size: 24px">${esc(t.h1)}</h1><p>${esc(t.intro)}</p><ul>${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p>Free and open source, from Earthsift. Loading the globe… it needs JavaScript and WebGL. <a style="color: #a3b18a" href="${SITE}">Earthsift home</a></p>${topicLinks(t.slug)}$2`);
+  out = replace(out, /(<main[^>]*>)[\s\S]*?(<\/main>)/, `$1<h1 style="color: #fff; font-size: 24px">${esc(t.h1)}</h1><p>${esc(t.intro)}</p><ul>${t.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>${faqHtml(t)}<p>Free and open source, from Earthsift. Loading the globe… it needs JavaScript and WebGL. <a style="color: #a3b18a" href="${SITE}">Earthsift home</a></p>${topicLinks(t.slug)}$2`);
   return out;
+}
+
+/** The questions as text a reader can see, and as FAQPage data; empty for a topic without them. */
+function faqHtml(t: Topic): string {
+  if (!t.faq?.length) return "";
+  const data = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  return `<h2 style="color: #fff; font-size: 17px">Questions</h2>${t.faq.map(([q, a]) => `<h3 style="color: #fff; font-size: 14px">${esc(q)}</h3><p>${esc(a)}</p>`).join("")}<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }
 
 /** sitemap.xml for the home page and every topic page. */

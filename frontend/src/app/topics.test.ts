@@ -24,7 +24,7 @@ describe("topic pages", () => {
   it("rewrites the head and loading text of index.html for one topic", () => {
     const t = TOPICS[0]!;
     const page = topicPage(index, t);
-    expect(page).toContain(`<title>${t.title}</title>`);
+    expect(page).toContain(`<title>${t.title.replace(/&/g, "&amp;")}</title>`);
     expect(page).toContain(`<link rel="canonical" href="${SITE}${t.slug}/"`);
     expect(page).toContain(`<h1 style="color: #fff; font-size: 24px">${t.h1}</h1>`);
     expect(page).not.toContain(`href="${SITE}${t.slug}/">`); // no link to itself

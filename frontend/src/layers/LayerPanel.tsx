@@ -12,6 +12,8 @@ import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
 import { saveFigure } from "../ui/saveFigure";
 import { startTimelapse, stopTimelapse } from "../ui/timelapse";
 import { getGlobe } from "../globe/GlobeViewer";
+import { fetchWind, fieldCsv } from "../globe/wind";
+import { downloadText } from "../analysis/download";
 
 const RENDER_OPTIONS: { id: RenderId; label: string; hint: string }[] = [
   { id: "truecolor", label: "True colour", hint: "Red, green, blue" },
@@ -191,6 +193,8 @@ export function LayerPanel() {
               <p className="muted">
                 {s.windTime ? `Wind 10 m above the ground at ${s.windTime.slice(11)} UTC` : "Loading the wind…"}: slate under 4 m/s, sage to 8, ochre to 13,
                 terracotta above. Open-Meteo forecast models on a 10° grid between 60° S and 70° N, so it shows the big weather systems, not local gusts.
+                {" "}<strong>Click any place</strong> for its wind now, the next 7 days and a wind rose.{" "}
+                <button className="link" onClick={() => void fetchWind().then((f) => downloadText(`earthsift-world-wind-${f.time.slice(0, 13)}.csv`, "text/csv", fieldCsv(f)))}>Download the world grid (CSV)</button>
               </p>
             )}
             <div className="field">

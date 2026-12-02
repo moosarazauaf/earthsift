@@ -53,6 +53,16 @@ async function loadWind(): Promise<WindField> {
   return { u, v, time };
 }
 
+/** The whole grid as CSV: one row per node, speed in km/h and the direction the wind comes from. */
+export function fieldCsv(field: WindField): string {
+  const rows = LATS.flatMap((lat, y) => LONS.map((lon, x) => {
+    const u = field.u[y * LONS.length + x]!, v = field.v[y * LONS.length + x]!;
+    const from = ((Math.atan2(-u, -v) * 180) / Math.PI + 360) % 360;
+    return `${lat},${lon},${(Math.hypot(u, v) * 3.6).toFixed(1)},${Math.round(from) % 360}`;
+  }));
+  return [`# World wind grid, 10 m above ground, ${field.time} UTC, 10 degree spacing from 60 S to 70 N`, "# Source: Open-Meteo forecast (CC BY 4.0), via Earthsift", "lat,lon,wind_speed_kmh,wind_direction_deg", ...rows].join("\n") + "\n";
+}
+
 /** Wind (u, v) at a point by bilinear interpolation, wrapping in longitude; null outside the grid's latitudes. */
 export function windAt(field: WindField, lon: number, lat: number): [number, number] | null {
   if (lat < LATS[0]! || lat > LATS[LATS.length - 1]!) return null;

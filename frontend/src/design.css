@@ -123,6 +123,24 @@
 
   .risk .record { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
 
+  /* ---- wind at a place ---- */
+  .wind-here { display: grid; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .wind-now { display: flex; gap: 8px; align-items: center; }
+  .wind-now svg { color: var(--cyan); flex: none; }
+  .wind-now strong { font-family: var(--mono); font-size: 16px; }
+  .wind-chart { margin: 0; }
+  .wind-chart svg { height: 72px; display: block; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--line); border-radius: var(--radius); }
+  .wind-chart .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .wind-chart .speed, .wind-chart .gust { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .wind-chart .speed { stroke: var(--cyan); }
+  .wind-chart .gust { stroke: var(--amber); stroke-dasharray: 3 2; }
+  .k-speed { color: var(--cyan); } .k-gust { color: var(--amber); }
+  .wind-rose-row { display: flex; gap: 8px; align-items: center; }
+  .wind-rose-row svg { flex: none; }
+  .wind-rose-row .ring { fill: rgba(0, 0, 0, 0.25); stroke: var(--line-strong); }
+  .wind-rose-row .petal { fill: rgba(79, 209, 224, 0.55); stroke: var(--cyan); stroke-width: 0.6; }
+  .wind-rose-row text { fill: var(--muted); font: 600 8px var(--mono); }
+
   /* ---- opening screen ---- */
   .problems button { background: var(--raised); border-color: var(--line); border-radius: var(--radius); }
   .problems button:hover:not(:disabled) { background: var(--raised-strong); border-color: var(--cyan); }

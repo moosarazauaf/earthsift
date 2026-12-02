@@ -5,6 +5,20 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.58] - 2026-12-02
+
+### Added
+- **Wind at any place**: with the wind layer on, a click shows the wind now (speed,
+  gusts, direction, Beaufort scale), a 7-day hourly chart, a wind rose, and the hours
+  as CSV. Open-Meteo's best model for the spot.
+- **World wind data**: the Layers panel downloads the current global wind grid
+  (504 points) as CSV.
+
+### Changed
+- The wind map page answers what people search for ("world wind map", "real-time
+  3D wind", "world wind data"), with a question-and-answer section, FAQ structured
+  data and a plain account of what the data is and is not.
+
 ## [0.2.0-alpha.57] - 2026-12-01
 
 ### Changed
