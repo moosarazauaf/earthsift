@@ -172,9 +172,15 @@
   .panel h2, .intro h1 { font-family: var(--sans); text-transform: none; letter-spacing: -0.014em; color: var(--text); }
 
   /* ---- instrument frame: corner ticks on panels, thirds and centre marks on the view ---- */
+  /* While the opening card is up it is the only window: side panels and the Sentri button wait behind it. */
+  .app:has(.intro) .panel, .app:has(.intro) .sentri-launcher { display: none; }
+  .intro { overflow-x: hidden; }
   .panel::before, .panel::after, .intro::before, .intro::after { content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none; z-index: 1; }
   .panel::before, .intro::before { top: -1px; left: -1px; border-top: 1px solid var(--cyan); border-left: 1px solid var(--cyan); }
   .panel::after, .intro::after { right: -1px; bottom: -1px; border-right: 1px solid var(--cyan); border-bottom: 1px solid var(--cyan); }
+  /* The opening card scrolls, so its corner marks sit just inside its edge. */
+  .intro::before { top: 0; left: 0; }
+  .intro::after { right: 0; bottom: 0; }
   .grid-overlay {
     display: block; inset: var(--top) 0 var(--bottom); opacity: 0.6; mask-image: none;
     background-image: linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong));
@@ -219,7 +225,6 @@
   .app:has(.panel.right:not(.collapsed)) { --bottom: 76px; }
   .app:has(.panel.right:not(.collapsed)) .timeline-compare { display: none; }
   .panel.left .panel-toggle { gap: 8px; }
-  .app:has(.intro) .sentri-launcher, .app:has(.intro) .panel.left { display: none; }
   .grid-overlay { display: none; }
   .live-hud { top: calc(var(--top) + 3px); left: 8px; right: 8px; transform: none; max-width: none; }
 }

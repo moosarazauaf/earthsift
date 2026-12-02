@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/moosarazauaf/earthsift"
 url: "https://moosarazauaf.github.io/earthsift/"
 license: MIT
-version: "0.2.0-alpha.58"
+version: "0.2.0-alpha.59"
 date-released: 2026-12-02
 keywords:
   - remote sensing

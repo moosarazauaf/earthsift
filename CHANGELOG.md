@@ -5,6 +5,13 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.59] - 2026-12-02
+
+### Fixed
+- The opening card no longer overlaps the Layers panel on wide screens: while it is
+  open, side panels and the Sentri button wait behind it and return as they were.
+- The opening card's stray horizontal scrollbar.
+
 ## [0.2.0-alpha.58] - 2026-12-02
 
 ### Added
