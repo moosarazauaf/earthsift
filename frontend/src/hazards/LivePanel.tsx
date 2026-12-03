@@ -8,6 +8,7 @@ import { NewsTab } from "../news/NewsPanel";
 import { KindBadge } from "../ui/KindBadge";
 import { ALERT_TYPES, ALERT_WINDOW_DAYS, type Alert, type AlertType, HAZARD_LAYERS, yesterdayUtc } from "./sources";
 import { HazardIcon } from "../ui/HazardIcon";
+import { StormsTab } from "./StormPanel";
 import { GDACS_HAZARD } from "../globe/pixelMarkers";
 
 
@@ -36,6 +37,7 @@ export function LivePanel() {
   const alerts = useStore((s) => s.alerts);
   const error = useStore((s) => s.alertsError);
   const quakes = useStore((s) => s.quakes);
+  const storms = useStore((s) => s.storms);
   const loadAlerts = useStore((s) => s.loadAlerts);
   const loadQuakes = useStore((s) => s.loadQuakes);
 
@@ -49,8 +51,9 @@ export function LivePanel() {
   const newsCount = news?.stories.filter((s) => new Date(s.last).getTime() >= day).length;
   const tabs = [
     { id: "news", label: "In the news", count: newsCount },
-    { id: "alerts", label: "Agency alerts", count: alerts?.length },
-    { id: "layers", label: "Map layers", count: undefined },
+    { id: "alerts", label: "Alerts", count: alerts?.length },
+    { id: "storms", label: "Storms", count: storms?.filter((x) => x.current).length || undefined },
+    { id: "layers", label: "Layers", count: undefined },
   ] as const;
 
   return (
@@ -65,6 +68,7 @@ export function LivePanel() {
       <div role="tabpanel">
         {tab === "news" && <NewsTab />}
         {tab === "alerts" && <AlertsTab />}
+        {tab === "storms" && <StormsTab />}
         {tab === "layers" && <LayersTab />}
       </div>
     </div>

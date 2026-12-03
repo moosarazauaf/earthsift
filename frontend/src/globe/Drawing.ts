@@ -93,7 +93,7 @@ export class Drawing {
       const entity = picked?.id instanceof Entity ? picked.id : null;
       // Alert and news markers carry an "alert:" or "news:" id; detection outlines carry a direction.
       const id = entity ? String(entity.id) : null;
-      const known = id && (id.startsWith("alert:") || id.startsWith("news:") || id.startsWith("air:") || id.startsWith("quake:") || id.startsWith("event:") || entity?.properties?.direction) ? id : null;
+      const known = id && (id.startsWith("alert:") || id.startsWith("news:") || id.startsWith("air:") || id.startsWith("quake:") || id.startsWith("event:") || id.startsWith("storm:") || entity?.properties?.direction) ? id : null;
       this.onPick(known);
       // Empty ground: identify the spot, as a desktop GIS does.
       const ground = known ? null : this.locate(position);

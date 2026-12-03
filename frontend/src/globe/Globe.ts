@@ -9,6 +9,7 @@ import {
   Cartographic,
   Color,
   ColorMaterialProperty,
+  PolylineDashMaterialProperty,
   ConstantPositionProperty,
   CallbackProperty,
   ConstantProperty,
@@ -39,6 +40,7 @@ import type { AoiGeometry, Detection, ImageryLayerInfo, MappedResult, Overlay } 
 import { CloudShell } from "./clouds";
 import { rainBlend, rainTileUrl } from "./rain";
 import type { NaturalEvent } from "../hazards/events";
+import { STRENGTH_COLOUR, type Storm, type StormTrack } from "../hazards/storms";
 import { type Satellite, positionAt, track } from "./satellites";
 import { SHADERS, type ViewMode } from "./viewModes";
 import { type WindField, advect, speedColour } from "./wind";
@@ -245,6 +247,13 @@ export class Globe {
 
   private render() {
     this.viewer.scene.requestRender();
+  }
+
+  /** Lines and polygons are built off the main thread and show only on a later frame; keep frames coming until they are ready. */
+  private renderUntilReady(ms = 4000) {
+    const end = performance.now() + ms;
+    const tick = () => { if (this.viewer.isDestroyed()) return; this.render(); if (performance.now() < end) window.setTimeout(tick, 200); };
+    tick();
   }
 
   // ---- camera ----------------------------------------------------------------
@@ -791,7 +800,7 @@ export class Globe {
 
   /** Fans out news, earthquake and alert badges drawn on top of each other at the current zoom, so each can be seen and clicked. */
   private spreadMarkers() {
-    const all = [...this.newsEntities, ...this.quakeEntities, ...this.alertEntities, ...this.eventEntities].filter((e) => e.billboard && e.position);
+    const all = [...this.newsEntities, ...this.quakeEntities, ...this.alertEntities, ...this.eventEntities, ...this.stormEntities].filter((e) => e.billboard && e.position);
     const now = JulianDate.now();
     const scene = this.viewer.scene;
     const { clientWidth: w, clientHeight: h } = scene.canvas;
@@ -975,6 +984,69 @@ export class Globe {
     for (const e of events) this.markerNames.set(`event:${e.id}`, e.title);
     this.spreadMarkers();
     this.render();
+  }
+
+  private stormEntities: Entity[] = [];
+  private trackEntities: Entity[] = [];
+
+  /** A marker per tropical cyclone at its latest position; active and stronger storms are larger. */
+  setStorms(storms: Storm[], selectedId: string | null) {
+    for (const entity of this.stormEntities) this.viewer.entities.remove(entity);
+    this.stormEntities = storms.map((storm) => {
+      const selected = storm.id === selectedId;
+      const position = Cartesian3.fromDegrees(storm.lon, storm.lat);
+      const weight = iconWeight(selected || storm.current ? 1 : storm.level === "Green" ? -0.4 : 0.4);
+      return this.viewer.entities.add({
+        id: `storm:${storm.id}`,
+        position,
+        billboard: {
+          ...this.zoomIcon(position, (res) => badge("storm", selected ? "#ffffff" : undefined, undefined, res), weight),
+          verticalOrigin: VerticalOrigin.CENTER,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+      });
+    });
+    for (const k of [...this.markerNames.keys()]) if (k.startsWith("storm:")) this.markerNames.delete(k);
+    for (const s of storms) this.markerNames.set(`storm:${s.id}`, `${s.name}: ${s.category}${s.maxWindKmh ? `, up to ${s.maxWindKmh} km/h` : ""}${s.current ? " (active)" : ""}`);
+    this.spreadMarkers();
+    this.render();
+  }
+
+  /** The picked storm: its path coloured by strength (forecast dashed), the uncertainty cone, wind zones and timed positions. */
+  setStormTrack(track: StormTrack | null) {
+    for (const entity of this.trackEntities) this.viewer.entities.remove(entity);
+    for (const k of [...this.markerNames.keys()]) if (k.startsWith("track:")) this.markerNames.delete(k);
+    this.trackEntities = [];
+    if (track) {
+      // A few kilometres up, so the shapes sit clear of the ocean and terrain without draping on it.
+      const flat = (ring: [number, number][], h = 3000) => Cartesian3.fromDegreesArrayHeights(ring.flatMap(([x, y]) => [x, y, h]));
+      const zoneColour = ["#4fd1a0", "#ffc24d", "#ff4b5c"];
+      track.zones.forEach((z, i) => z.rings.forEach((ring) => this.trackEntities.push(this.viewer.entities.add({
+        polygon: { hierarchy: new PolygonHierarchy(flat(ring, 1000 + i * 500)), perPositionHeight: true, material: Color.fromCssColorString(zoneColour[Math.min(i, 2)]!).withAlpha(0.22) },
+      }))));
+      if (track.cone) this.trackEntities.push(this.viewer.entities.add({
+        polygon: { hierarchy: new PolygonHierarchy(flat(track.cone, 500)), perPositionHeight: true, material: Color.WHITE.withAlpha(0.12) },
+        polyline: { positions: flat(track.cone, 4000), width: 1.5, material: Color.WHITE.withAlpha(0.6) },
+      }));
+      for (const seg of track.segments) {
+        const colour = Color.fromCssColorString(STRENGTH_COLOUR[seg.strength] ?? "#9aa8b6");
+        this.trackEntities.push(this.viewer.entities.add({
+          polyline: {
+            positions: flat([seg.from, seg.to], 6000), width: seg.forecast ? 3 : 4,
+            material: seg.forecast ? new PolylineDashMaterialProperty({ color: colour, dashLength: 12 }) : colour,
+          },
+        }));
+      }
+      track.fixes.forEach((f, i) => {
+        const id = `track:${i}`;
+        this.trackEntities.push(this.viewer.entities.add({
+          id, position: Cartesian3.fromDegrees(f.lon, f.lat, 6000),
+          point: { pixelSize: 6, color: Color.WHITE, outlineColor: Color.BLACK.withAlpha(0.6), outlineWidth: 1, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+        }));
+        this.markerNames.set(id, `Centre at ${f.time}`);
+      });
+    }
+    this.renderUntilReady();
   }
 
   private sampleEntities: Entity[] = [];

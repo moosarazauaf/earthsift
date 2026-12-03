@@ -12,6 +12,7 @@ import type { ClassifyRequest } from "../engine/classify";
 import type { DisturbanceRequest } from "../engine/disturbance";
 import type { WaterRequest } from "../engine/water";
 import { type NaturalEvent, fetchEvents } from "../hazards/events";
+import { type Storm, type StormTrack, fetchStormTrack, fetchStorms } from "../hazards/storms";
 import { type Alert, type Quake, fetchAlerts, fetchQuakes } from "../hazards/sources";
 import { type CityAir, fetchCityAir } from "../area/air";
 import type { District } from "../area/districts";
@@ -121,6 +122,13 @@ interface State {
   /** Live feeds switched off on the map. */
   liveHidden: string[];
   loadEvents: () => Promise<void>;
+  /** Tropical cyclones of the past 30 days; null until loaded. */
+  storms: Storm[] | null;
+  selectedStorm: Storm | null;
+  /** The picked storm's track: undefined while it loads, null when it could not be read. */
+  stormTrack: StormTrack | null | undefined;
+  loadStorms: () => Promise<void>;
+  selectStorm: (storm: Storm | null) => void;
   /** While the week is being replayed, the moment reached (ms since 1970); earthquakes after it are hidden. */
   quakeReplay: number | null;
   /** Air quality now at major cities; null until loaded, shown on the globe while `airOn`. */
@@ -140,7 +148,7 @@ interface State {
   selectedStory: NewsStory | null;
   loadNews: () => Promise<void>;
   /** Which part of the Live panel is open. */
-  liveTab: "news" | "alerts" | "layers";
+  liveTab: "news" | "alerts" | "storms" | "layers";
   sourcesOpen: boolean;
   /** The keyboard shortcuts card. */
   shortcutsOpen: boolean;
@@ -334,6 +342,9 @@ export const useStore = create<State>((set, get) => {
     events: null,
     selectedEvent: null,
     liveHidden: [],
+    storms: null,
+    selectedStorm: null,
+    stormTrack: undefined,
     quakeReplay: null,
     cityAir: null,
     district: null,
@@ -369,6 +380,21 @@ export const useStore = create<State>((set, get) => {
       } catch {
         set({ quakes: [], notice: "Earthquakes could not be loaded from USGS." });
       }
+    },
+    loadStorms: async () => {
+      try {
+        set({ storms: await fetchStorms() });
+      } catch {
+        set({ storms: [], notice: "Tropical cyclones could not be loaded from GDACS." });
+      }
+    },
+    selectStorm: (storm) => {
+      set({ selectedStorm: storm, stormTrack: undefined, selectedQuake: null, selectedEvent: null, whatsHere: null });
+      if (!storm) return;
+      fetchStormTrack(storm).then(
+        (track) => { if (get().selectedStorm?.id === storm.id) set({ stormTrack: track }); },
+        () => { if (get().selectedStorm?.id === storm.id) set({ stormTrack: null }); },
+      );
     },
     loadEvents: async () => {
       try {

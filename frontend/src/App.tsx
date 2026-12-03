@@ -5,6 +5,7 @@ import { SharedRunCard } from "./analysis/SharedRun";
 import { DistrictCard } from "./ui/DistrictCard";
 import { EventCard, QuakeCard } from "./hazards/QuakeCard";
 import { LiveHud } from "./hazards/LiveHud";
+import { StormCard } from "./hazards/StormPanel";
 import { Readout } from "./ui/Readout";
 import { ContextPanel } from "./analysis/ContextPanel";
 import { decodeView, parseAt } from "./app/logic";
@@ -82,6 +83,7 @@ export function App() {
       <DistrictCard />
       <QuakeCard />
       <EventCard />
+      <StormCard />
       <LiveHud />
       <WhatsHere />
       <FirstVisit />

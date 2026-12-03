@@ -5,6 +5,19 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.60] - 2026-12-03
+
+### Added
+- **Hurricane, typhoon and cyclone tracker.** Every tropical cyclone of the past 30
+  days from GDACS, active storms first: a Storms tab in Live, storm markers on the
+  globe, and for the storm picked its track coloured by strength, the forecast path,
+  the uncertainty cone, the 60, 90 and 120 km/h wind zones, its timed positions, and
+  the people within 100 km. A "Cyclones" switch in the Live console.
+- A search page for it, /storm-tracker/, with answers to common questions.
+
+### Fixed
+- New lines and shapes on the globe could stay invisible until the camera moved.
+
 ## [0.2.0-alpha.59] - 2026-12-02
 
 ### Fixed

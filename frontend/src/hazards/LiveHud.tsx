@@ -18,6 +18,7 @@ export function LiveHud() {
     if (st.alerts === null) void st.loadAlerts();
     if (st.news === null) void st.loadNews();
     if (st.events === null) void st.loadEvents();
+    if (st.storms === null) void st.loadStorms();
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, [live]);
@@ -37,6 +38,7 @@ export function LiveHud() {
       <p className="hud-clock"><i aria-hidden="true" />LIVE <time>{now.toISOString().slice(11, 19)} UTC</time></p>
       {feed("quakes", s.quakesOn, () => s.set({ quakesOn: !s.quakesOn }), <HazardIcon hazard="earthquake" size={13} />, "Quakes", quakeCount, "Earthquakes of M2.5 and above, past 7 days (USGS)")}
       {kinds.map((h) => feed(h, shown(h), () => flip(h), <HazardIcon hazard={h} size={13} />, HAZARD_INFO[h].label, (s.events ?? []).filter((e) => e.hazard === h).length, `${HAZARD_INFO[h].label}: events NASA EONET lists as active in the past 30 days`))}
+      {feed("cyclones", shown("cyclones"), () => flip("cyclones"), <HazardIcon hazard="storm" size={13} />, "Cyclones", s.storms?.length ?? null, "Hurricanes, typhoons and cyclones of the past 30 days, with tracks (GDACS)")}
       {feed("alerts", shown("alerts"), () => flip("alerts"), <Icon name="alert" size={13} />, "Alerts", s.alerts?.length ?? null, "Red and orange alerts, past 14 days (GDACS)")}
       {feed("news", shown("news"), () => flip("news"), <Icon name="live" size={13} />, "News", s.news?.stories.length ?? null, "Hazard stories from the news scan, past 72 hours")}
       {feed("sats", s.satellitesOn, () => s.set({ satellitesOn: !s.satellitesOn }), <Icon name="satellite" size={13} />, "Satellites", undefined, "Landsat and Sentinel satellites, live position and orbit")}

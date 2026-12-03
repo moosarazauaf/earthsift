@@ -45,6 +45,28 @@ export const TOPICS: Topic[] = [
     preset: { windOn: true },
   },
   {
+    slug: "storm-tracker",
+    title: "Hurricane & Cyclone Tracker: Live Storm Paths | Earthsift",
+    description: "Free live tracker for hurricanes, typhoons and tropical cyclones worldwide: track, forecast cone, wind zones and people in the path, on a 3D globe.",
+    h1: "Hurricane, typhoon and cyclone tracker",
+    intro: "Follow every tropical cyclone on Earth on one 3D globe: hurricanes in the Atlantic and eastern Pacific, typhoons in the western Pacific, cyclones in the Indian Ocean and the South Pacific. Pick a storm to see where it has been, its forecast path and uncertainty cone, the areas its winds reach, and how many people live near it.",
+    points: [
+      "Every hurricane, typhoon and cyclone of the past 30 days, active storms first",
+      "Storm track coloured by strength, with the forecast path dashed and the uncertainty cone",
+      "Wind zones of 60, 90 and 120 km/h from the latest advisory",
+      "People living within 100 km of the storm's centre",
+      "Live wind, rain and cloud layers on the same globe; free, no account",
+    ],
+    faq: [
+      ["Where does the storm data come from?", "From GDACS, the Global Disaster Alert and Coordination System run by the United Nations and the European Commission. GDACS gathers the advisories of the regional warning centres, such as the Joint Typhoon Warning Center and NOAA's National Hurricane Center, usually every 6 to 12 hours."],
+      ["Is this an official warning?", "No. It repeats the warning centres' advisories automatically, so it can be hours behind them. For decisions about safety, follow your national weather service, such as NOAA in the United States, PAGASA in the Philippines, the Pakistan Meteorological Department or the India Meteorological Department."],
+      ["What is the forecast cone?", "The area the storm's centre will probably stay inside, given the usual errors of past forecasts. The storm's winds and rain reach well beyond the cone, so being outside it does not mean being safe."],
+      ["What is the difference between a hurricane, a typhoon and a cyclone?", "They are the same kind of storm with different regional names: hurricane in the Atlantic and eastern Pacific, typhoon in the western Pacific, and cyclone in the Indian Ocean and South Pacific."],
+      ["Why is no storm active?", "Tropical cyclones are seasonal. The tracker then shows the storms of the past 30 days, so you can still see their paths and the areas they reached."],
+    ],
+    preset: { mode: "live", liveTab: "storms" },
+  },
+  {
     slug: "sea-surface-temperature-map",
     title: "Sea Surface Temperature Map, Daily | Earthsift",
     description: "Free daily sea surface temperature map of the world's oceans from NASA JPL MUR satellite analysis, on an interactive 3D globe.",

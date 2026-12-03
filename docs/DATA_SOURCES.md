@@ -172,3 +172,7 @@ and cannot be exported as an Earth Engine script.
 ## NASA EONET (Live natural events)
 
 Open events from the Earth Observatory Natural Event Tracker, active in the past 30 days: <https://eonet.gsfc.nasa.gov/>. Positions are the latest reported by each source; sea ice is left out.
+
+## GDACS tropical cyclones (Live storm tracker)
+
+Storm list, tracks, forecast cones and wind zones from the Global Disaster Alert and Coordination System (UN and European Commission): <https://www.gdacs.org/>, which repeats the regional warning centres' advisories. Not an official warning.

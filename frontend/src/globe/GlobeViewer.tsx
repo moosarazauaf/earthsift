@@ -74,6 +74,12 @@ export function GlobeViewer() {
           state.set({ selectedEvent: state.events?.find((e) => `event:${e.id}` === id) ?? null, selectedQuake: null, whatsHere: null });
           return;
         }
+        if (id?.startsWith("storm:")) {
+          const storm = state.storms?.find((x) => `storm:${x.id}` === id) ?? null;
+          state.selectStorm(storm);
+          if (storm) state.set({ mode: "live", liveTab: "storms" });
+          return;
+        }
         if (id?.startsWith("air:")) {
           const c = state.cityAir?.[Number(id.slice(4))];
           if (c) state.set({ notice: `${c.name}, ${c.country}: US AQI ${c.usAqi}, ${aqiBand(c.usAqi).label}. PM2.5 ${Math.round(c.pm25)} µg/m³ at ${c.time.slice(11, 16)} UTC (CAMS model, about 40 km across).` });
@@ -99,7 +105,7 @@ export function GlobeViewer() {
       (lon, lat) => {
         const s = useStore.getState();
         // Only where the globe is being browsed; analyses use clicks for their own outlines.
-        if (["explore", "live", "area"].includes(s.mode) && !s.selectedStory && !s.selectedAlert) s.set({ whatsHere: { lon, lat }, selectedQuake: null, selectedEvent: null, introOpen: false });
+        if (["explore", "live", "area"].includes(s.mode) && !s.selectedStory && !s.selectedAlert) s.set({ whatsHere: { lon, lat }, selectedQuake: null, selectedEvent: null, selectedStorm: null, introOpen: false });
       },
     );
     const onKey = (event: KeyboardEvent) => {
@@ -215,6 +221,13 @@ export function GlobeViewer() {
   const live = s.mode === "live";
   useEffect(() => instance?.setHazardLayers(live ? s.hazardLayers : []), [live, s.hazardLayers]);
   useEffect(() => instance?.setAlerts(live && !s.liveHidden.includes("alerts") ? s.alerts ?? [] : [], s.selectedAlert?.id ?? null), [live, s.alerts, s.selectedAlert, s.liveHidden]);
+  const cyclonesShown = live && !s.liveHidden.includes("cyclones");
+  useEffect(() => instance?.setStorms(cyclonesShown ? s.storms ?? [] : [], s.selectedStorm?.id ?? null), [cyclonesShown, s.storms, s.selectedStorm]);
+  useEffect(() => instance?.setStormTrack(cyclonesShown && s.stormTrack ? s.stormTrack : null), [cyclonesShown, s.stormTrack]);
+  useEffect(() => {
+    // The storm's whole region, set high in the view so the card below does not cover it.
+    if (s.selectedStorm) void instance?.flyTo(s.selectedStorm.lon, s.selectedStorm.lat - 9, 6_000_000, 2);
+  }, [s.selectedStorm]);
   useEffect(() => instance?.setEvents(live ? (s.events ?? []).filter((e) => !s.liveHidden.includes(e.hazard)) : [], s.selectedEvent?.id ?? null), [live, s.events, s.selectedEvent, s.liveHidden]);
   const replay = s.quakeReplay;
   const shownQuakes = [...(s.quakes ?? []), ...s.minorQuakes].filter((q) => replay === null || Date.parse(q.time) <= replay);
