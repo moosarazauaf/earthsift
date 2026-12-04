@@ -150,6 +150,21 @@
   .storm-key i.zone { height: 10px; background: linear-gradient(90deg, rgba(79, 209, 160, 0.4), rgba(255, 194, 77, 0.4), rgba(255, 75, 92, 0.4)); }
   .storm-card { border-color: var(--line-strong); }
 
+  /* A card holding wind and air readings can outgrow the screen: it scrolls instead. */
+  .whats-here { max-height: calc(100vh - var(--top) - var(--bottom) - 34px); overflow-y: auto; }
+
+  /* ---- air at a place ---- */
+  .air-here { display: grid; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .air-now { display: flex; gap: 8px; align-items: center; }
+  .aqi-chip { flex: none; min-width: 44px; padding: 5px 6px; border-radius: var(--radius); text-align: center; font: 700 16px var(--mono); color: #0b0f14; }
+  .air-advice { margin: 0; font-size: 12px; }
+  .air-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+  .air-days li { display: flex; gap: 8px; align-items: center; }
+  .air-days .day { width: 46px; color: var(--text); font-family: var(--mono); font-size: 11px; }
+  .aqi-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .air-ranking ol { max-height: 233px; overflow-y: auto; margin: 5px 0; padding-left: 21px; }
+  .air-ranking summary { cursor: pointer; color: var(--cyan); }
+
   /* ---- opening screen ---- */
   .problems button { background: var(--raised); border-color: var(--line); border-radius: var(--radius); }
   .problems button:hover:not(:disabled) { background: var(--raised-strong); border-color: var(--cyan); }

@@ -9,11 +9,13 @@ import { formatLatLon } from "../app/logic";
 import { reverseGeocode, useStore } from "../app/store";
 import { type PointFacts, pointFacts, waterWords } from "../area/identify";
 import { WindHere } from "./WindHere";
+import { AirHere } from "./AirHere";
 
 export function WhatsHere() {
   const point = useStore((s) => s.whatsHere);
   const set = useStore((s) => s.set);
   const windOn = useStore((s) => s.windOn);
+  const airOn = useStore((s) => s.airOn);
   const [name, setName] = useState<string | null>(null);
   const [facts, setFacts] = useState<PointFacts | null>(null);
   useEffect(() => {
@@ -40,6 +42,7 @@ export function WhatsHere() {
         {facts?.water != null && <> · {waterWords(facts.water)}</>}
         {!facts && " · reading…"}
       </p>
+      {airOn && <AirHere lat={point.lat} lon={point.lon} place={where} />}
       {windOn && <WindHere lat={point.lat} lon={point.lon} place={where} />}
       <div className="row-actions">
         <button className="primary" onClick={() => open("summary")}>Is it safe? Overview</button>

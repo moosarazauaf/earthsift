@@ -113,11 +113,24 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "air-quality-map",
-    title: "Air Quality Map of World Cities, Live | Earthsift",
-    description: "Free live air quality map: AQI, PM2.5 and PM10 for the world's largest cities and every capital, with smoke and dust from NASA satellites.",
-    h1: "Live air quality map",
+    title: "Air Quality Map & AQI Near Me: Live Smog Map | Earthsift",
+    description: "Free live air quality map: AQI and PM2.5 anywhere, a 5-day smog forecast with the cleanest hours to go out, and the worst air among 476 cities today.",
+    h1: "Air quality map: AQI and smog near you, live",
     intro: "Check the air in cities around the world. The US air quality index, PM2.5 and PM10 come from the Copernicus Atmosphere Monitoring Service through Open-Meteo, for the 300 largest cities and every national capital.",
-    points: ["AQI, PM2.5 and PM10 now, ranked worst first", "Air quality for any area you open", "Satellite smoke and dust layer for context"],
+    points: [
+      "Click anywhere for the US AQI and PM2.5 now, and what they mean for going outside",
+      "A 5-day hourly smog forecast, with each day's worst and cleanest hours",
+      "The cleanest hours of the next day, to plan exercise, school runs and airing rooms",
+      "476 major cities and every capital ranked by today's air, worst first",
+      "Download the hourly forecast as CSV; satellite smoke and dust layer for context",
+    ],
+    faq: [
+      ["How do I check the air quality near me?", "Open the map with the air quality layer on (it is on by default on this page) and click your town or any place. You get the US air quality index and PM2.5 now, what they mean for going outside, the next 5 days hour by hour, and the cleanest hours of the next day."],
+      ["Why is the smog so bad in Lahore and Delhi in winter?", "From November to January, cold still air near the ground traps smoke from crop burning, traffic, industry and household fires over the Indo-Gangetic plain. With little wind to clear it, PM2.5 can reach 10 to 20 times the WHO guideline for days."],
+      ["What do the AQI numbers mean?", "The US EPA index runs from 0 to 500: up to 50 is good, 51 to 100 moderate, 101 to 150 unhealthy for sensitive groups, 151 to 200 unhealthy, 201 to 300 very unhealthy, and above 300 hazardous."],
+      ["What is PM2.5 and what is the WHO limit?", "Fine particles under 2.5 micrometres, which reach deep into the lungs. The World Health Organization's 2021 guideline is a daily mean of 15 micrograms per cubic metre; the map shows how many times over it each day is."],
+      ["How accurate is it?", "The values come from the Copernicus Atmosphere Monitoring Service model, about 40 km across, through Open-Meteo. It shows the air of a region and its trend well, but not one street, and it can differ from a nearby monitor. It is not a health warning; follow your local authority's advice."],
+    ],
     preset: { airOn: true },
   },
   {

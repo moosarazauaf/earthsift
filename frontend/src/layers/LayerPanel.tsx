@@ -299,7 +299,7 @@ function AirHotspots() {
     <div className="muted">
       <p>Worst air now (US AQI, CAMS model through Open-Meteo, about 40 km across):</p>
       <ul className="facts-list">
-        {cityAir.slice(0, 5).map((c) => (
+        {cityAir.slice(0, 10).map((c) => (
           <li key={`${c.name}${c.country}`}>
             <button className="link" onClick={() => void getGlobe()?.flyTo(c.lon, c.lat, 400_000, 2)}>
               <span className="swatch" style={{ background: aqiBand(c.usAqi).colour }} aria-hidden="true" /> {c.name}, {c.country}: {c.usAqi}
@@ -307,7 +307,19 @@ function AirHotspots() {
           </li>
         ))}
       </ul>
-      <p>Click a dot for its values. Above 500 is beyond the index, usually desert dust. Regional air, not a street-level reading or a health warning.</p>
+      <details className="air-ranking">
+        <summary>All {cityAir.length} cities, worst first</summary>
+        <ol>
+          {cityAir.map((c) => (
+            <li key={`${c.name}${c.country}`}>
+              <button className="link" onClick={() => void getGlobe()?.flyTo(c.lon, c.lat, 400_000, 2)}>
+                <span className="swatch" style={{ background: aqiBand(c.usAqi).colour }} aria-hidden="true" /> {c.name}, {c.country}: {c.usAqi}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <p><strong>Click any place</strong> for its air now, the next 5 days and the cleanest hours. Above 500 is beyond the index, usually desert dust. Regional air, not a street-level reading or a health warning.</p>
     </div>
   );
 }

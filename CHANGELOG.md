@@ -5,6 +5,20 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.61] - 2026-12-04
+
+### Added
+- **Air quality and smog near me.** With the air layer on, a click shows the US AQI
+  and PM2.5 now (against the WHO daily guideline) and what the EPA advises, a 5-day
+  hourly chart, each day's peak and cleanest daytime hour, the cleanest hours of the
+  next day, and the hours as CSV. CAMS through Open-Meteo, about 40 km.
+- The Layers panel ranks all 476 cities by today's air, worst first.
+
+### Changed
+- The air quality page answers what people search for ("air quality near me", AQI,
+  smog, PM2.5 and the WHO limit, why Lahore and Delhi choke in winter).
+- A "What's here?" card that outgrows the screen now scrolls.
+
 ## [0.2.0-alpha.60] - 2026-12-03
 
 ### Added
