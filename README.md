@@ -17,7 +17,7 @@ If Earthsift is useful to you, a ⭐ helps other researchers find it.
 [![License: MIT](https://img.shields.io/badge/license-MIT-5fd0c5.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/moosarazauaf/earthsift?include_prereleases&color=7bd88f)](https://github.com/moosarazauaf/earthsift/releases)
 
-<img src="docs/media/news.jpg" alt="Earthsift Live view: natural-hazard stories, earthquakes and disaster alerts from the past 24 hours as pixel-art badges on a 3D globe, with the Layers panel on the left and headlines filtered by hazard on the right" width="100%">
+<img src="docs/media/tutorial/06-storm-tracker.jpg" alt="Earthsift in the dark theme: a tropical cyclone's track, forecast path and wind zones on the 3D globe, with earthquake and fire markers, the Live console at the top and the storm list on the right" width="100%">
 
 </div>
 
@@ -26,6 +26,8 @@ students, journalists and anyone curious about a place. It puts four decades of 
 a reproducible analysis engine on one 3D globe in the browser. Ask *"what
 changed here?"* about any place on Earth and get an answer that names the
 scenes, the method and the limits behind it.
+
+**[Jump to the tutorial: how to use Earthsift](#tutorial-how-to-use-earthsift)**
 
 ## Why it is different
 
@@ -44,7 +46,148 @@ scenes, the method and the limits behind it.
 - **Your area, your file.** Draw a rectangle or polygon, or drop in a zipped
   shapefile or GeoJSON. It is read in the browser and never uploaded.
 
+## Tutorial: how to use Earthsift
+
+Ten minutes, no account. Every step works in the [live app](https://moosarazauaf.github.io/earthsift/);
+press <kbd>?</kbd> there at any time for the keyboard shortcuts.
+
+### 1. Get your bearings
+
+<img src="docs/media/tutorial/01-start.jpg" alt="The opening card: a question box and eight starting points by need, over the globe" width="100%">
+
+- The opening card asks **what you need to know about a place**. Type a question in plain words
+  (*"has Nowshera flooded before?"*) or pick the card that fits you: land buyers, aid teams,
+  families, climate projects, planners, students, GIS users.
+- Close it with **×** to see the globe. Drag to spin, scroll to zoom, right-drag to tilt.
+- **Live**, **Explore** and **Analyse** at the top switch between what is happening now, satellite
+  imagery by year, and the nine analyses.
+- The **sun and moon** button switches between the light and dark theme; Earthsift starts in your
+  device's setting and remembers your choice.
+
+### 2. Find anything with one box (<kbd>Ctrl</kbd> <kbd>K</kbd>)
+
+<img src="docs/media/tutorial/02-palette.jpg" alt="The command palette with Lahore typed: two places, and an option to ask Sentri" width="70%">
+
+Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac), or the **Ctrl K** key in the search box.
+Type a place, a layer, an analysis or a tool; use the words you know: *smog* finds air quality,
+*hurricane* the storm tracker, *ruler* the measuring tool. <kbd>↑</kbd> <kbd>↓</kbd> to move,
+<kbd>Enter</kbd> to run, <kbd>Esc</kbd> to close. Anything else becomes a question for Sentri.
+
+### 3. Is this place safe?
+
+<img src="docs/media/tutorial/03-risk-check.jpg" alt="The area overview for 10 km around Nowshera: the risk check rates flooding High, hill torrents and landslides Low, each with its tested record" width="100%">
+
+1. Click any spot on the globe, or search a place, and choose **Is it safe? Overview**.
+2. The **Summary** tab rates **Flooding**, **Hill torrents**, **Landslides** and **the next 7 days**
+   as **High**, **Worth checking** or **Low**, each with the reason in one sentence.
+3. Under each rating is **how it did when tested** on the 2022 Pakistan floods (all 18 areas rated
+   High flooded; 3 of 8 rated Worth checking did). Treat *Worth checking* as a reason to look closer,
+   not a verdict.
+4. The other tabs answer the next questions: **Land** (land cover, terrain, *if the river rises*),
+   **People**, **Weather** (field work, rain, climate, solar power) and **Analyse** (one-click analyses).
+5. **Save** keeps the place, **Share** sends a link that opens this overview, **Print report** gives
+   a PDF of every tab.
+
+### 4. Air quality and smog near you
+
+<img src="docs/media/tutorial/04-air.jpg" alt="The air card for a place near Lahore: US AQI 247, very unhealthy, PM2.5 nine times the WHO guideline, advice, a 5-day chart and each day's cleanest hours" width="45%">
+
+Switch on **Air quality** (<kbd>Q</kbd>, or the [air quality map](https://moosarazauaf.github.io/earthsift/air-quality-map/)
+page) and click any place. You get the **US AQI and PM2.5 now** against the WHO daily guideline, what the US EPA
+advises at that level, a **5-day hourly forecast**, each day's worst and cleanest daytime hour, and the
+cleanest hours of the next day to go out or air your rooms. **Download** gives the hours as CSV. The Layers panel
+ranks **476 cities** by today's air. It is a regional model (about 40 km), not one street.
+
+### 5. Wind at any place, and wind data
+
+<img src="docs/media/tutorial/05-wind.jpg" alt="The wind card for Karachi: 7 km/h from the south-east with gusts of 20, a 7-day chart of speed and gusts, and a wind rose" width="45%">
+
+Switch on **Surface wind now** (<kbd>B</kbd>, or the [wind map](https://moosarazauaf.github.io/earthsift/wind-map/))
+to watch the wind flow around the world, then click a place: wind and gusts now, a **7-day hourly chart**,
+a **wind rose** of where it will mostly come from, and the hours as **CSV**. In the Layers panel,
+**Download the world grid** saves the current wind at 504 points across the globe.
+
+### 6. Follow storms, earthquakes and disasters live
+
+<img src="docs/media/tutorial/06-storm-tracker.jpg" alt="Live in the dark theme: cyclone XAVIER's track and wind zones, the storm list, and the Live console" width="100%">
+
+1. Press **Live** (<kbd>L</kbd>). The **Live console** across the top shows the UTC time and one switch per
+   feed with its count: earthquakes (M2.5 and above, 7 days), wildfires and storms from NASA, tropical
+   cyclones, agency alerts, news and satellites. Click a feed to hide or show it.
+2. The **Storms** tab (or the [storm tracker](https://moosarazauaf.github.io/earthsift/storm-tracker/) page)
+   lists every hurricane, typhoon and cyclone of the past 30 days. Pick one to draw its track by strength,
+   the dashed forecast path, the uncertainty cone, the 60/90/120 km/h wind zones and the people within 100 km.
+3. Click any marker on the globe for its card: an earthquake's depth and expected damage, a fire's source report,
+   an alert's GDACS report. Icons keep their shape at every zoom: a **circle** for ground hazards, a **pentagon**
+   for fire and heat, a **square** for water, a **hexagon** for air, a **diamond** for official alerts.
+
+These feeds repeat agencies' data automatically. For safety decisions, follow your national weather service.
+
+### 7. Keep an eye on your places
+
+<img src="docs/media/tutorial/07-my-places.jpg" alt="My places: a saved area with its weather, wind, air quality and a warning of unhealthy air this week" width="60%">
+
+Save any area (**Save**, or <kbd>Shift</kbd> <kbd>S</kbd>), then open **My places** (<kbd>M</kbd>). Each place shows
+its temperature, wind and air now, any warning for the week ahead (heavy rain, dangerous heat, frost, gales,
+unhealthy air), and hazard news, earthquakes and alerts nearby. It is kept in your browser only.
+
+### 8. Run a satellite analysis
+
+<img src="docs/media/tutorial/08-flood-analysis.jpg" alt="FloodLens set up for the Indus at Layyah: the area on the globe and the dates before and during the 2022 flood" width="100%">
+
+1. Open **Analyse** and pick a question, for example **Floods: where did flood water spread?**
+2. Choose an area: **draw a rectangle or polygon**, **upload** a zipped shapefile or GeoJSON (read in your browser,
+   never uploaded), or pick an example such as *Indus at Layyah*.
+3. Check the dates and press **Run**. The work runs on your own computer, reading only the parts of each
+   satellite scene that cover your area; keep the tab open.
+4. Every result lists the scenes, the method, the thresholds and what it cannot see, with GeoTIFF, GeoJSON, CSV
+   and Earth Engine exports, and a link that lets anyone re-run the same analysis.
+
+### 9. Ask Sentri
+
+Click **Ask Sentri** (bottom right) and ask in plain words: *"Is Sukkur safe?"*, *"compare Lahore and Islamabad"*,
+*"if the river rises 2 m in Nowshera"*, *"floods in Layyah, August 2022"*, *"carbon stock of Changa Manga"*.
+Sentri plans and runs Earthsift's own tools; its numbers always come from them, never from the language model.
+
+### Keyboard shortcuts
+
+| Keys | Does |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>K</kbd> | Find anything: places, layers, analyses, tools, or ask |
+| <kbd>L</kbd> <kbd>E</kbd> <kbd>O</kbd> | Live, Explore, Overview of the current area |
+| <kbd>A</kbd> | Click a spot to open its overview |
+| <kbd>R</kbd> <kbd>P</kbd> <kbd>U</kbd> <kbd>D</kbd> | Draw a rectangle, a polygon, upload a file, measure |
+| <kbd>Q</kbd> <kbd>B</kbd> <kbd>W</kbd> <kbd>K</kbd> <kbd>G</kbd> | Air quality, wind, rain, clouds, satellites |
+| <kbd>M</kbd>, <kbd>Shift</kbd> <kbd>S</kbd> | My places, save the current area |
+| <kbd>S</kbd>, <kbd>I</kbd> | Copy a link to this view, save the map as an image |
+| <kbd>←</kbd> <kbd>→</kbd>, <kbd>Space</kbd>, <kbd>C</kbd> | Previous or next year, play, compare two years |
+| <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>9</kbd>, <kbd>1</kbd>–<kbd>8</kbd> | Open an analysis; run a one-click analysis in an overview |
+| <kbd>H</kbd>, <kbd>?</kbd> | Back to the whole Earth, all shortcuts |
+
+
 ## What you can do
+
+### 🔎 One box for everything
+Press <kbd>Ctrl</kbd> <kbd>K</kbd> for the command palette: places, saved places, live feeds, every layer
+with its state, all nine analyses and the tools, found by the words you use. Anything else goes to Sentri.
+
+### 😷 Air quality and smog near you
+Click any place with the air layer on for the US AQI and PM2.5 now, the EPA's advice, a 5-day hourly forecast
+and the cleanest hours to go out; 476 cities ranked by today's air.
+
+### 💨 Wind at any place, and world wind data
+The animated wind map, plus wind now, a 7-day chart and a wind rose for any place you click, and CSV downloads
+for one place or the whole world.
+
+### 🌀 Hurricane, typhoon and cyclone tracker
+Every tropical cyclone of the past 30 days from GDACS: track by strength, forecast path and cone, wind zones
+and the people nearby.
+
+### 🔔 A briefing for your places
+My places shows each saved place's weather, wind and air now, warnings for the week, and hazards nearby.
+
+### 🌗 Light and dark
+A clean interface in both themes, following your device, with a switch in the top bar.
 
 ### 👆 Click anywhere: what's here?
 Click any spot on the globe, as with the Identify tool in a desktop GIS: a
@@ -339,7 +482,7 @@ limits. The measuring tool (<kbd>D</kbd>) gives distances and areas on the groun
 ### ⌨️ Keyboard first
 <kbd>L</kbd> Live, <kbd>E</kbd> Explore, <kbd>A</kbd> Analyse here, <kbd>M</kbd> My places, <kbd>D</kbd> measure, <kbd>R</kbd>/<kbd>P</kbd> draw, <kbd>U</kbd> upload,
 <kbd>←</kbd>/<kbd>→</kbd> years, <kbd>Space</kbd> play, <kbd>C</kbd> compare, <kbd>/</kbd> search,
-<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>9</kbd> analyses. Press <kbd>?</kbd> in the app for the full list.
+<kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>9</kbd> analyses, <kbd>Ctrl</kbd>+<kbd>K</kbd> find anything. Press <kbd>?</kbd> in the app for the full list.
 
 ### 💧 Track surface water year by year
 **WaterWatch** maps water for up to nine years, plots the area through time
