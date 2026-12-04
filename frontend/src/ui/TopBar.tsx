@@ -209,6 +209,7 @@ export function TopBar() {
       <form className="search" role="search" onSubmit={search}>
         <input type="search" value={query} placeholder={t("top.search")} aria-label="Search a place, type latitude, longitude, or ask for an analysis"
           onChange={(e) => setQuery(e.target.value)} />
+        <button type="button" className="ghost palette-hint" onClick={() => set({ paletteOpen: true })} title="Find anything: places, layers, analyses, tools (Ctrl K)" aria-label="Open the command palette">Ctrl K</button>
         <button type="submit" disabled={busy}>{busy ? "…" : t("top.go")}</button>
         {(places?.length || message) && (
           <ul className="results" role="listbox" aria-label="Search results">

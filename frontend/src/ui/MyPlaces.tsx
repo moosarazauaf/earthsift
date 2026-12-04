@@ -7,6 +7,7 @@ import { clearRecent, isSaved } from "../area/saved";
 import { type NearbyItem, WATCH_KM, useWatchedPlaces } from "../area/watch";
 import { ago } from "../news/hazards";
 import { Icon } from "./Icon";
+import { PlaceBrief } from "./PlaceBrief";
 
 export function MyPlaces() {
   const open = useStore((s) => s.placesOpen);
@@ -57,6 +58,7 @@ export function MyPlaces() {
                   <em>saved {ago(p.savedAt)}</em>
                 </button>
                 <button className="ghost" aria-label={`Remove ${p.label}`} title="Remove" onClick={() => forgetPlace(p.id)}>×</button>
+                {open && <PlaceBrief geometry={p.geometry} />}
                 {nearby(p.id).length > 0 && (
                   <ul className="nearby-list">
                     {nearby(p.id).slice(0, 4).map((item, i) => (

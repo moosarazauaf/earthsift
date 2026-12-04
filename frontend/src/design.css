@@ -165,6 +165,29 @@
   .air-ranking ol { max-height: 233px; overflow-y: auto; margin: 5px 0; padding-left: 21px; }
   .air-ranking summary { cursor: pointer; color: var(--cyan); }
 
+  /* ---- command palette ---- */
+  .palette-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(4, 7, 10, 0.55); display: grid; justify-items: center; align-items: start; padding-top: 13vh; }
+  .palette { width: min(610px, calc(100vw - 26px)); max-height: 70vh; display: grid; grid-template-rows: auto 1fr auto; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: 0 21px 55px rgba(0, 0, 0, 0.6); overflow: hidden; }
+  .palette > input { margin: 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; padding: 13px 16px; font-size: 16px; background: transparent; }
+  .palette > input:focus { box-shadow: none; border-bottom-color: var(--cyan); }
+  .palette ul { list-style: none; margin: 0; padding: 5px; overflow-y: auto; }
+  .palette-group { margin: 8px 8px 3px; font: 600 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .palette li button { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 1px solid transparent; padding: 5px 8px; min-height: 34px; }
+  .palette li button.on, .palette li button:hover:not(:disabled) { background: rgba(79, 209, 224, 0.1); border-color: rgba(79, 209, 224, 0.4); }
+  .palette-text { flex: 1; display: grid; min-width: 0; }
+  .palette-text strong { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .palette-text em { font-style: normal; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .palette-state { font: 600 10px var(--mono); color: var(--muted); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 1px 5px; }
+  .palette-state.on { color: var(--cyan); border-color: var(--cyan); }
+  .palette kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 1px 5px; white-space: nowrap; }
+  .palette-foot { margin: 0; padding: 8px 13px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+  .palette-foot kbd { margin: 0 2px; }
+  .palette-empty { padding: 13px; }
+  .search .palette-hint { min-height: 0; padding: 0 6px; white-space: nowrap; flex: none; font: 600 10px var(--mono); color: var(--muted); border: 1px solid var(--line-strong); }
+  @media (max-width: 800px) { .search .palette-hint { display: none; } }
+  .place-brief { width: 100%; display: grid; gap: 3px; font-size: 12px; padding: 0 0 3px 10px; }
+  .place-brief p { margin: 0; }
+
   /* ---- opening screen ---- */
   .problems button { background: var(--raised); border-color: var(--line); border-radius: var(--radius); }
   .problems button:hover:not(:disabled) { background: var(--raised-strong); border-color: var(--cyan); }

@@ -16,7 +16,7 @@ import { saveFigure } from "./saveFigure";
 export const SHORTCUTS: { group: string; keys: [string, string][] }[] = [
   {
     group: "Go to",
-    keys: [["L", "Live: hazards in the news, alerts, map layers"], ["N", "The news list"], ["E", "Explore imagery"], ["O", "Overview of the current area"], ["Shift 1–9", "An analysis, in the order of the Analyse menu"]],
+    keys: [["Ctrl K", "Find anything: places, layers, analyses, tools, or ask"], ["L", "Live: hazards in the news, alerts, map layers"], ["N", "The news list"], ["E", "Explore imagery"], ["O", "Overview of the current area"], ["Shift 1–9", "An analysis, in the order of the Analyse menu"]],
   },
   {
     group: "Choose an area",
@@ -49,7 +49,7 @@ export function useShortcuts() {
   const device = useMemo(deviceProfile, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target) || useStore.getState().paletteOpen) return;
       const s = useStore.getState();
       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
       const digit = /^Digit([1-9])$/.exec(event.code)?.[1];

@@ -21,6 +21,7 @@ import { AgentPanel, SentriLauncher } from "./agent/AgentPanel";
 import { PanelBoundary } from "./ui/PanelBoundary";
 import { useWatchOnStart } from "./area/watch";
 import { ShortcutsCard, useShortcuts } from "./ui/Shortcuts";
+import { CommandPalette } from "./ui/CommandPalette";
 import { TopBar } from "./ui/TopBar";
 import { WhatsHere } from "./ui/WhatsHere";
 import { FirstVisit } from "./ui/FirstVisit";
@@ -94,6 +95,7 @@ export function App() {
       <div id="timeline"><Timeline /></div>
       <DataSources />
       <ShortcutsCard />
+      <CommandPalette />
       <MyPlaces />
       <AgentPanel />
       <SentriLauncher />

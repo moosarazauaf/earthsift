@@ -152,6 +152,8 @@ interface State {
   sourcesOpen: boolean;
   /** The keyboard shortcuts card. */
   shortcutsOpen: boolean;
+  /** The command palette (Ctrl K). */
+  paletteOpen: boolean;
   introOpen: boolean;
   story: { title: string; caption: string; done: boolean } | null;
   notice: string | null;
@@ -324,6 +326,7 @@ export const useStore = create<State>((set, get) => {
     mode: "explore",
     sourcesOpen: false,
     shortcutsOpen: false,
+    paletteOpen: false,
     introOpen: true,
     story: null,
     notice: null,

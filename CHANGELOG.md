@@ -5,6 +5,16 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.62] - 2026-12-04
+
+### Added
+- **Command palette (Ctrl K or ⌘ K, or the Ctrl K button in the search box).** One box
+  for everything: places, saved places, live feeds, every map layer with its state,
+  all nine analyses, tools and shortcuts; anything else goes to Sentri as a question.
+  Words people use find things ("smog" finds air quality, "hurricane" the storm tracker).
+- **Briefing for saved places.** My places shows each place's temperature, wind and air
+  now and any warning for the week ahead, beside the hazards already found nearby.
+
 ## [0.2.0-alpha.61] - 2026-12-04
 
 ### Added
