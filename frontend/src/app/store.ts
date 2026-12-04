@@ -1,5 +1,6 @@
 /** Application state shared by the globe and every panel. */
 import type { TerrainKind } from "../area/terrainMap";
+import { type ThemeChoice, applyTheme, readChoice } from "./theme";
 import { create } from "zustand";
 
 import { ApiError, api, pollAnalysis } from "./api";
@@ -154,6 +155,9 @@ interface State {
   shortcutsOpen: boolean;
   /** The command palette (Ctrl K). */
   paletteOpen: boolean;
+  /** Light or dark interface, or the device's setting. */
+  theme: ThemeChoice;
+  setTheme: (theme: ThemeChoice) => void;
   introOpen: boolean;
   story: { title: string; caption: string; done: boolean } | null;
   notice: string | null;
@@ -327,6 +331,8 @@ export const useStore = create<State>((set, get) => {
     sourcesOpen: false,
     shortcutsOpen: false,
     paletteOpen: false,
+    theme: readChoice(),
+    setTheme: (theme) => { applyTheme(theme); set({ theme }); },
     introOpen: true,
     story: null,
     notice: null,

@@ -18,6 +18,7 @@ import { districtAt } from "../area/districts";
 import { PIXEL_BUDGET, deviceProfile } from "../engine/client";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
+import { resolve } from "../app/theme";
 
 /** Three entries for a newcomer: what is happening, look around, measure something. */
 const MODES = [
@@ -88,6 +89,17 @@ function AnalyseMenu() {
         document.body,
       )}
     </>
+  );
+}
+
+function ThemeSwitch() {
+  const choice = useStore((s) => s.theme);
+  const setTheme = useStore((s) => s.setTheme);
+  const dark = resolve(choice) === "dark";
+  return (
+    <button className="ghost theme-switch" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Use the light theme" : "Use the dark theme"} title={dark ? "Light theme" : "Dark theme"}>
+      <Icon name={dark ? "sun" : "moon"} />
+    </button>
   );
 }
 
@@ -239,6 +251,7 @@ export function TopBar() {
         {watchedCount > 0 && <span className="badge" aria-label={`${watchedCount} of your places have hazards nearby`}>{watchedCount}</span>}
       </button>
       <button className="ghost" onClick={share} title="Copy a link to this view (S)">{t("top.share")}</button>
+      <ThemeSwitch />
       <button className="ghost keys" onClick={() => set({ shortcutsOpen: true })} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
     </header>
   );

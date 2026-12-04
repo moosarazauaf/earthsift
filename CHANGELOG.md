@@ -5,6 +5,19 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.63] - 2026-12-05
+
+### Changed
+- **A clean interface in a light and a dark theme.** Soft rounded cards, hairlines and
+  quiet shadows, one blue accent, plain labels in the text face, key caps for shortcuts.
+  It follows the device's setting; the sun and moon button in the top bar, or the command
+  palette, switches it, and the choice is remembered. Set before the page draws, so it
+  never flashes the wrong theme.
+- The command palette has a search icon, an icon for each kind of result, key caps and a
+  quieter footer; switching a layer from it confirms with a small toast.
+- Messages appear as a toast at the bottom, green for done and red for a failure.
+- Every screen passed a contrast check (4.5:1) in both themes.
+
 ## [0.2.0-alpha.62] - 2026-12-04
 
 ### Added

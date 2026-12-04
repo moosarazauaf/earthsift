@@ -22,6 +22,7 @@ import { PanelBoundary } from "./ui/PanelBoundary";
 import { useWatchOnStart } from "./area/watch";
 import { ShortcutsCard, useShortcuts } from "./ui/Shortcuts";
 import { CommandPalette } from "./ui/CommandPalette";
+import { applyTheme, followDevice } from "./app/theme";
 import { TopBar } from "./ui/TopBar";
 import { WhatsHere } from "./ui/WhatsHere";
 import { FirstVisit } from "./ui/FirstVisit";
@@ -61,6 +62,7 @@ function restoreFromUrl() {
 
 export function App() {
   useShortcuts();
+  useEffect(() => { applyTheme(useStore.getState().theme); return followDevice(() => useStore.getState().theme); }, []);
   useWatchOnStart();
   useEffect(() => {
     void useStore.getState().loadCatalog();

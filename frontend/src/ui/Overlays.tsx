@@ -113,7 +113,9 @@ export function Notice() {
     return () => window.clearTimeout(timer);
   }, [notice, set]);
   if (!notice) return null;
-  return <div className="notice" role="status">{notice}</div>;
+  // A failure gets a red mark, so it is never read as a confirmation.
+  const failed = /could not|failed|unavailable|not loaded|try again/i.test(notice);
+  return <div className={failed ? "notice failed" : "notice"} role="status">{notice}</div>;
 }
 
 export function DataSources() {

@@ -11,6 +11,8 @@ import { EARTH_LAYERS } from "../globe/earthToday";
 import { getGlobe } from "../globe/GlobeViewer";
 import { bestPlace, placeLabel } from "../ask/request";
 import { type Command, matchCommands } from "./commandMatch";
+import { Icon, type IconName } from "./Icon";
+import { resolve } from "../app/theme";
 import { ANALYSES } from "./modes";
 import { saveFigure } from "./saveFigure";
 import { shareUrl } from "./TopBar";
@@ -52,10 +54,14 @@ function commands(s: S): Command[] {
     { id: "share", group: "Tools", label: "Copy a link to this view", keys: "S", words: "share url", run: () => { const url = shareUrl(); window.history.replaceState(null, "", url); void navigator.clipboard?.writeText(url).then(() => set({ notice: "Link to this view copied." }), () => set({ notice: "The link is in the address bar." })); } },
     { id: "figure", group: "Tools", label: "Save the map as an image", keys: "I", words: "png export figure screenshot", run: () => void saveFigure() },
     { id: "keys", group: "Tools", label: "Keyboard shortcuts", keys: "?", run: () => set({ shortcutsOpen: true }) },
+    { id: "theme", group: "Tools", label: resolve(s.theme) === "dark" ? "Use the light theme" : "Use the dark theme", words: "theme appearance mode light dark night day", run: () => s.setTheme(resolve(s.theme) === "dark" ? "light" : "dark") },
+    ...(s.theme !== "system" ? [{ id: "theme-system", group: "Tools", label: "Follow the device's light or dark setting", words: "theme appearance system auto", run: () => s.setTheme("system") } as Command] : []),
   ];
 }
 
 interface Found { lat: number; lon: number; label: string; detail: string }
+
+const ICONS: Record<Command["group"], IconName> = { Places: "home", Live: "live", Layers: "map", Analyses: "scale", Tools: "ruler", Ask: "send" };
 
 export function CommandPalette() {
   const open = useStore((s) => s.paletteOpen);
@@ -108,7 +114,13 @@ export function CommandPalette() {
   useEffect(() => { list.current?.querySelector<HTMLElement>(`[data-i="${active}"]`)?.scrollIntoView({ block: "nearest" }); }, [active]);
   if (!open) return null;
 
-  const run = (c: Command | undefined) => { if (!c) return; set({ paletteOpen: false }); c.run(); };
+  const run = (c: Command | undefined) => {
+    if (!c) return;
+    set({ paletteOpen: false });
+    c.run();
+    // A layer or feed switched from here says what it did, as the toast in the reference designs does.
+    if (c.on !== undefined) set({ notice: `${c.label}: ${c.on ? "off" : "on"}` });
+  };
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, items.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
@@ -121,9 +133,13 @@ export function CommandPalette() {
   return (
     <div className="palette-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) set({ paletteOpen: false }); }}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Find a place, layer, analysis or tool">
-        <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
-          placeholder="Find a place, layer, analysis or tool, or ask a question…" role="combobox" aria-expanded="true"
-          aria-controls="palette-list" aria-activedescendant={items[active] ? `palette-${active}` : undefined} aria-autocomplete="list" />
+        <label className="palette-search">
+          <Icon name="search" />
+          <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
+            placeholder="Search places, layers, analyses and tools, or ask…" role="combobox" aria-expanded="true"
+            aria-controls="palette-list" aria-activedescendant={items[active] ? `palette-${active}` : undefined} aria-autocomplete="list" />
+          <kbd>Esc</kbd>
+        </label>
         <ul id="palette-list" ref={list} role="listbox" aria-label="Results">
           {items.map((c, i) => {
             const head = c.group !== last ? c.group : null;
@@ -133,16 +149,17 @@ export function CommandPalette() {
                 {head && <p className="palette-group" aria-hidden="true">{head}</p>}
                 <button id={`palette-${i}`} data-i={i} role="option" aria-selected={i === active} className={i === active ? "on" : ""}
                   onMouseMove={() => setActive(i)} onClick={() => run(c)} tabIndex={-1}>
+                  <span className="palette-icon" aria-hidden="true"><Icon name={ICONS[c.group]} size={15} /></span>
                   <span className="palette-text"><strong>{c.label}</strong>{c.hint && <em>{c.hint}</em>}</span>
                   {c.on !== undefined && <span className={c.on ? "palette-state on" : "palette-state"}>{c.on ? "On" : "Off"}</span>}
-                  {c.keys && <kbd>{c.keys}</kbd>}
+                  {c.keys && <span className="palette-keys">{c.keys.split(" ").map((k) => <kbd key={k}>{k}</kbd>)}</span>}
                 </button>
               </li>
             );
           })}
           {items.length === 0 && <li className="muted palette-empty">Nothing found. Press Enter to ask Sentri.</li>}
         </ul>
-        <p className="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> run · <kbd>Esc</kbd> close · places from OpenStreetMap</p>
+        <p className="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <span className="push">Places © OpenStreetMap</span></p>
       </div>
     </div>
   );
