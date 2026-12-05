@@ -128,14 +128,38 @@ export function recentEra5Url(lat: number, lon: number, start: string, end: stri
 
 const cache = new Map<string, Promise<unknown>>();
 
+/** Told when the free weather service asks us to wait, so the page can say so instead of failing. */
+let onBusy: (seconds: number) => void = () => {};
+export const setBusyListener = (listener: (seconds: number) => void) => { onBusy = listener; };
+
+/**
+ * How long to wait after a 429: the server's Retry-After if it gives one, else until just past the
+ * next minute, when Open-Meteo's per-minute allowance (about 600 places) resets; never more than 65 s.
+ */
+export function busyWait(retryAfter: string | null, now = Date.now()): number {
+  const told = Number(retryAfter);
+  const seconds = Number.isFinite(told) && told > 0 ? told : 60 - new Date(now).getUTCSeconds() + 2;
+  return Math.min(65, Math.max(1, seconds));
+}
+
+async function fetchOnce(url: string, retried = false): Promise<unknown> {
+  const response = await fetch(url);
+  if (response.status === 429 && !retried) {
+    // Air quality for 476 cities and the world wind map together ask for more places than a minute allows.
+    const seconds = busyWait(response.headers.get("Retry-After"));
+    onBusy(seconds);
+    await new Promise((r) => setTimeout(r, seconds * 1000));
+    return fetchOnce(url, true);
+  }
+  if (!response.ok) throw new Error("The weather service did not respond.");
+  return response.json() as Promise<unknown>;
+}
+
 /** GET JSON, shared between callers asking for the same URL during this visit; a failed request is forgotten. */
 export function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const hit = cache.get(url);
   if (hit) return hit;
-  const request = fetch(url).then((response) => {
-    if (!response.ok) throw new Error("The weather service did not respond.");
-    return response.json() as Promise<unknown>;
-  });
+  const request = fetchOnce(url);
   cache.set(url, request);
   request.catch(() => cache.delete(url));
   // Abandoning the wait does not cancel a download another caller may share.

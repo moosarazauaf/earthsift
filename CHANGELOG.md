@@ -5,6 +5,17 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.64] - 2026-12-05
+
+### Fixed
+- **Air quality and wind together no longer fail.** With air quality on, switching on the
+  wind map within the same minute was refused by the free weather service (about 600 places
+  a minute; the air ranking reads 476 and the wind map 504). Earthsift now says it is
+  waiting, retries once when the allowance resets, and loads the layer.
+
+### Changed
+- Updated CesiumJS to 1.148.1, Vite to 8.4.1 and the React plugin to 6.3.1.
+
 ## [0.2.0-alpha.63] - 2026-12-05
 
 ### Changed
