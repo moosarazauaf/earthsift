@@ -189,6 +189,13 @@
   .wind-chart .speed, .wind-chart .gust { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
   .wind-chart .speed { stroke: var(--cyan); }
   .wind-chart .gust { stroke: var(--amber); stroke-dasharray: 3 2; }
+  .wind-chart .forecast { stroke-dasharray: 4 2; }
+  .wind-chart .usual { fill: var(--line-strong); fill-opacity: 0.35; stroke: none; }
+  .wind-chart .spread { fill: var(--tint); stroke: none; }
+  .wind-chart .peak { stroke: var(--red); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .aqi-chip.flow-high { color: var(--risk-high); background: var(--risk-high-bg); }
+  .aqi-chip.flow-above { color: var(--risk-mid); background: var(--risk-mid-bg); }
+  .aqi-chip.flow-normal, .aqi-chip.flow-below { color: var(--text); background: var(--tint); }
   .k-speed { color: var(--cyan); } .k-gust { color: var(--amber); }
   .wind-rose-row { display: flex; gap: 10px; align-items: center; }
   .wind-rose-row svg { flex: none; }

@@ -10,6 +10,7 @@ import { reverseGeocode, useStore } from "../app/store";
 import { type PointFacts, pointFacts, waterWords } from "../area/identify";
 import { WindHere } from "./WindHere";
 import { AirHere } from "./AirHere";
+import { RiverHere } from "./RiverHere";
 
 export function WhatsHere() {
   const point = useStore((s) => s.whatsHere);
@@ -18,10 +19,11 @@ export function WhatsHere() {
   const airOn = useStore((s) => s.airOn);
   const [name, setName] = useState<string | null>(null);
   const [facts, setFacts] = useState<PointFacts | null>(null);
+  const [river, setRiver] = useState(false);
   useEffect(() => {
     if (!point) return;
     const controller = new AbortController();
-    setName(null); setFacts(null);
+    setName(null); setFacts(null); setRiver(false);
     void reverseGeocode(point.lat, point.lon).then((n) => { if (!controller.signal.aborted) setName(n); });
     pointFacts(point.lon, point.lat, controller.signal).then((f) => { if (!controller.signal.aborted) setFacts(f); }, () => {});
     return () => controller.abort();
@@ -44,10 +46,12 @@ export function WhatsHere() {
       </p>
       {airOn && <AirHere lat={point.lat} lon={point.lon} place={where} />}
       {windOn && <WindHere lat={point.lat} lon={point.lon} place={where} />}
+      {river && <RiverHere lat={point.lat} lon={point.lon} place={where} />}
       <div className="row-actions">
         <button className="primary" onClick={() => open("summary")}>Is it safe? Overview</button>
         <button onClick={() => open("land")}>Land and terrain</button>
         <button onClick={() => open("weather")}>Weather and field work</button>
+        {!river && <button onClick={() => setRiver(true)}>River flow</button>}
         <button onClick={() => ask(`compare ${name?.split(",")[0] ?? `${point.lat.toFixed(3)}, ${point.lon.toFixed(3)}`} and [place]`, false)}>Compare…</button>
       </div>
     </section>

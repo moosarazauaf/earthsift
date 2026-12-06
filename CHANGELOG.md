@@ -5,6 +5,16 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.65] - 2026-12-06
+
+### Added
+- **River flow at any place.** Click near a river and choose **River flow**: Earthsift finds
+  the largest river within about 10 km and shows its flow today against the usual range for
+  that week of the year (since 1997), the 30-day forecast with the spread of forecast runs,
+  whether the forecast reaches the river's typical yearly peak, the highest flow on record,
+  and the numbers as CSV. From the GloFAS flood model through Open-Meteo (about 5 km):
+  modelled flow, not a gauge reading or a flood warning.
+
 ## [0.2.0-alpha.64] - 2026-12-05
 
 ### Fixed

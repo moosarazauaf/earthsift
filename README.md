@@ -183,6 +183,10 @@ for one place or the whole world.
 Every tropical cyclone of the past 30 days from GDACS: track by strength, forecast path and cone, wind zones
 and the people nearby.
 
+### 🌊 River flow now and for 30 days
+Click near any river and choose **River flow**: today's flow against the usual for the time of year,
+a 30-day forecast from the GloFAS flood model, the river's typical yearly peak and its record.
+
 ### 🔔 A briefing for your places
 My places shows each saved place's weather, wind and air now, warnings for the week, and hazards nearby.
 
