@@ -16,6 +16,8 @@ import { type NaturalEvent, fetchEvents } from "../hazards/events";
 import { type Storm, type StormTrack, fetchStormTrack, fetchStorms } from "../hazards/storms";
 import { type Alert, type Quake, fetchAlerts, fetchQuakes } from "../hazards/sources";
 import { type CityAir, fetchCityAir } from "../area/air";
+import { type RiverNow, fetchRiverWatch } from "../area/riverWatch";
+import { type CityFog, fetchCityFog } from "../area/fog";
 import type { District } from "../area/districts";
 import type { NewsFile, NewsStory } from "../news/types";
 import { clampYear, currentYear, datasetForArea, datasetForYear, formatLatLon, squareAround } from "./logic";
@@ -138,6 +140,14 @@ interface State {
   district: District | null;
   airOn: boolean;
   loadCityAir: () => Promise<void>;
+  /** About 60 large rivers judged against their usual flow; null until loaded, shown while `riversOn`. */
+  riverWatch: RiverNow[] | null;
+  riversOn: boolean;
+  loadRiverWatch: () => Promise<void>;
+  /** Visibility now at major cities; null until loaded, shown while `fogOn`. */
+  cityFog: CityFog[] | null;
+  fogOn: boolean;
+  loadCityFog: () => Promise<void>;
   /** A shared analysis link waiting for the visitor to confirm before it downloads anything. */
   pendingRun: SharedRun | null;
   /** When the live feeds were last read, so a stale view is visible as stale. */
@@ -200,7 +210,7 @@ interface State {
   /** A question put into Sentri's box from elsewhere (the opening screen); sent at once when `send`. */
   agentDraft: { text: string; send: boolean } | null;
   /** A click on empty ground: the "What's here?" card. */
-  whatsHere: { lon: number; lat: number } | null;
+  whatsHere: { lon: number; lat: number; river?: boolean } | null;
   /** The area overview's open tab. */
   areaTab: AreaTab;
   /** A time-lapse video being recorded: years done, how many, and the one on screen. */
@@ -363,6 +373,24 @@ export const useStore = create<State>((set, get) => {
         set({ cityAir: await fetchCityAir() });
       } catch {
         set({ cityAir: [], airOn: false, notice: "Air quality could not be loaded from Open-Meteo." });
+      }
+    },
+    cityFog: null,
+    fogOn: false,
+    loadCityFog: async () => {
+      try {
+        set({ cityFog: await fetchCityFog() });
+      } catch {
+        set({ cityFog: [], fogOn: false, notice: "Visibility could not be loaded from Open-Meteo." });
+      }
+    },
+    riverWatch: null,
+    riversOn: false,
+    loadRiverWatch: async () => {
+      try {
+        set({ riverWatch: await fetchRiverWatch() });
+      } catch {
+        set({ riverWatch: null, riversOn: false, notice: "River flow could not be loaded from the GloFAS flood model." });
       }
     },
     pendingRun: null,

@@ -33,7 +33,7 @@ export interface OutlookDay {
 }
 
 export interface Warning {
-  kind: "rain" | "heat" | "frost" | "wind" | "air";
+  kind: "rain" | "heat" | "frost" | "wind" | "air" | "river" | "fog";
   /** The days it applies to, in order. */
   dates: string[];
   text: string;

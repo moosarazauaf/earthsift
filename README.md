@@ -186,6 +186,12 @@ and the people nearby.
 ### 🌊 River flow now and for 30 days
 Click near any river and choose **River flow**: today's flow against the usual for the time of year,
 a 30-day forecast from the GloFAS flood model, the river's typical yearly peak and its record.
+Saved places warn when their river is forecast to reach its yearly peak.
+
+### 🌫️ Fog and visibility
+Press <kbd>F</kbd> for fog now at 476 cities; click any place for its visibility hour by hour for
+3 days, when each foggy spell starts and lifts, and advice for drivers. See the
+[fog map](https://moosarazauaf.github.io/earthsift/fog-map/) page.
 
 ### 🔔 A briefing for your places
 My places shows each saved place's weather, wind and air now, warnings for the week, and hazards nearby.

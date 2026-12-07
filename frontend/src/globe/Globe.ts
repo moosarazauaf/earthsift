@@ -41,6 +41,8 @@ import { CloudShell } from "./clouds";
 import { rainBlend, rainTileUrl } from "./rain";
 import type { NaturalEvent } from "../hazards/events";
 import { STRENGTH_COLOUR, type Storm, type StormTrack } from "../hazards/storms";
+import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
+import { FOG_COLOUR, type CityFog, fogLevel, visibilityText } from "../area/fog";
 import { type Satellite, positionAt, track } from "./satellites";
 import { SHADERS, type ViewMode } from "./viewModes";
 import { type WindField, advect, speedColour } from "./wind";
@@ -927,6 +929,48 @@ export class Globe {
         outlineWidth: 1,
       },
     }));
+    this.render();
+  }
+
+  private riverEntities: Entity[] = [];
+  private fogEntities: Entity[] = [];
+
+  /** A pale dot per foggy city, larger the thicker the fog. Ids index the full city list so a pick finds the city. */
+  setFogSpots(cities: (CityFog & { index: number })[]) {
+    for (const entity of this.fogEntities) this.viewer.entities.remove(entity);
+    this.fogEntities = cities.map((c) => this.viewer.entities.add({
+      id: `fog:${c.index}`,
+      name: `${c.name}: ${fogLevel(c.vis) === "clear" ? "mist" : `${fogLevel(c.vis)} fog`}, visibility ${visibilityText(c.vis)}`,
+      position: Cartesian3.fromDegrees(c.lon, c.lat, 2000),
+      point: {
+        pixelSize: new CallbackProperty(() => (this.iconBase * (6 + (2000 - Math.min(c.vis, 2000)) / 250)) / ICON_MIN, false),
+        color: Color.fromCssColorString(FOG_COLOUR[fogLevel(c.vis)]).withAlpha(0.9),
+        outlineColor: Color.BLACK.withAlpha(0.5),
+        outlineWidth: 1,
+      },
+    }));
+    this.render();
+  }
+
+  /** A water marker per watched river, coloured by how it runs against its usual flow; rivers heading for a flood peak are largest. */
+  setRivers(rivers: RiverNow[]) {
+    for (const entity of this.riverEntities) this.viewer.entities.remove(entity);
+    this.riverEntities = rivers.map((r, i) => {
+      const position = Cartesian3.fromDegrees(r.lon, r.lat);
+      const weight = iconWeight(r.level === "flood" ? 1 : r.level === "watch" ? 0.5 : r.level === "high" ? 0 : -0.6);
+      return this.viewer.entities.add({
+        id: `river:${i}`,
+        position,
+        billboard: {
+          ...this.zoomIcon(position, (res) => badge("flood", LEVEL_COLOUR[r.level], undefined, res), weight),
+          verticalOrigin: VerticalOrigin.CENTER,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+        },
+      });
+    });
+    for (const k of [...this.markerNames.keys()]) if (k.startsWith("river:")) this.markerNames.delete(k);
+    rivers.forEach((r, i) => this.markerNames.set(`river:${i}`, `${r.river} at ${r.place}: ${LEVEL_LABEL[r.level].toLowerCase()}`));
+    this.spreadMarkers();
     this.render();
   }
 

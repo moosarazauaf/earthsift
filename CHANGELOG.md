@@ -5,6 +5,19 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.66] - 2026-12-07
+
+### Added
+- **Fog and visibility.** Press F, or switch on **Fog and visibility now** in Layers (or Ctrl K,
+  "fog"): the globe marks the cities in fog or mist now, and the panel lists the foggiest. Click
+  any place for its visibility now on the India Meteorological Department's fog scale, advice for
+  drivers, an hourly chart for 3 days, each foggy spell with when it starts, lifts and how thick it
+  gets, and the hours as CSV. Modelled visibility through Open-Meteo.
+- **Dense fog warnings in My places** for the next two days.
+- **A fog map page** (`/fog-map/`) for people searching for fog and visibility.
+- **River warnings in My places.** A saved place now warns when the nearest large river is
+  forecast to reach its typical yearly peak within 30 days.
+
 ## [0.2.0-alpha.65] - 2026-12-06
 
 ### Added

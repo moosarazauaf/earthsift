@@ -80,6 +80,16 @@ export function GlobeViewer() {
           if (storm) state.set({ mode: "live", liveTab: "storms" });
           return;
         }
+        if (id?.startsWith("fog:")) {
+          const c = state.cityFog?.[Number(id.slice(4))];
+          if (c) state.set({ whatsHere: { lon: c.lon, lat: c.lat } });
+          return;
+        }
+        if (id?.startsWith("river:")) {
+          const r = state.riverWatch?.[Number(id.slice(6))];
+          if (r) state.set({ whatsHere: { lon: r.lon, lat: r.lat, river: true } });
+          return;
+        }
         if (id?.startsWith("air:")) {
           const c = state.cityAir?.[Number(id.slice(4))];
           if (c) state.set({ notice: `${c.name}, ${c.country}: US AQI ${c.usAqi}, ${aqiBand(c.usAqi).label}. PM2.5 ${Math.round(c.pm25)} µg/m³ at ${c.time.slice(11, 16)} UTC (CAMS model, about 40 km across).` });
@@ -254,6 +264,17 @@ export function GlobeViewer() {
     instance?.setAirSpots(s.airOn ? (s.cityAir ?? []).map((c) => ({ lon: c.lon, lat: c.lat, aqi: c.usAqi, colour: aqiBand(c.usAqi).colour, name: c.name })) : []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.airOn, s.cityAir]);
+  useEffect(() => {
+    if (s.fogOn && s.cityFog === null) void s.loadCityFog();
+    // Only cities with fog or mist (under 2 km) get a dot, so the map shows where the fog is.
+    instance?.setFogSpots(s.fogOn ? (s.cityFog ?? []).map((c, index) => ({ ...c, index })).filter((c) => c.vis < 2000) : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.fogOn, s.cityFog]);
+  useEffect(() => {
+    if (s.riversOn && s.riverWatch === null) void s.loadRiverWatch();
+    instance?.setRivers(s.riversOn ? s.riverWatch ?? [] : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.riversOn, s.riverWatch]);
   useEffect(() => {
     // Far enough out to see the region the event affects.
     if (s.selectedAlert) void instance?.flyTo(s.selectedAlert.lon, s.selectedAlert.lat, 2_500_000, 2);

@@ -134,6 +134,28 @@ export const TOPICS: Topic[] = [
     preset: { airOn: true },
   },
   {
+    slug: "fog-map",
+    title: "Fog Map & Visibility Forecast Today | Earthsift",
+    description: "Free live fog map: visibility now at 476 cities, the foggy hours of the next 3 days anywhere, and what dense fog means for motorways and flights.",
+    h1: "Fog map and visibility forecast",
+    intro: "See where fog lies now and when it will form and lift. Visibility comes from the weather models through Open-Meteo, graded on the India Meteorological Department's fog scale, for every winter of fog on the plains of Pakistan and North India, and anywhere else.",
+    points: [
+      "Fog now at 476 major cities on the globe, thickest first",
+      "Click any place for its visibility now and hour by hour for 3 days",
+      "Each foggy spell: when it starts, when it lifts and how thick it gets",
+      "Plain advice for drivers at each level of fog, and the hours as CSV",
+      "Saved places warn you of dense fog in the next two days",
+    ],
+    faq: [
+      ["Is there fog on the motorway today?", "Open the map with the fog layer on (it is on by default on this page) and click the motorway or the nearest town. You get the visibility now and the foggy hours of the next 3 days. Motorway police close sections in dense fog, so check their updates before you leave."],
+      ["When does the fog lift?", "The card lists each foggy spell with the hour it starts and the hour visibility rises above 1 km again. Winter fog on the plains usually forms after midnight and lifts by late morning, but on the worst days it can last all day."],
+      ["What counts as dense fog?", "On the India Meteorological Department's scale, visibility under 50 m is very dense fog, 50 to 199 m dense, 200 to 499 m moderate and 500 to 999 m shallow fog."],
+      ["Why are Punjab and North India so foggy in winter?", "Long clear nights cool moist air over the irrigated plains until it condenses near the ground, and smoke and dust particles help the droplets form, so smog and fog often come together from December to February."],
+      ["How accurate is it?", "The visibility is modelled, through Open-Meteo. Fog forms and clears over a few hundred metres, so the forecast is a guide to the night and morning ahead, not a guarantee for one road."],
+    ],
+    preset: { fogOn: true },
+  },
+  {
     slug: "rain-map",
     title: "Live Rain Map of the World, Past 3 Hours | Earthsift",
     description: "Free live global rain and snow map from NASA GPM IMERG satellite precipitation, animated over the past 3 hours on a 3D globe.",

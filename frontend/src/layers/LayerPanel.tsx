@@ -7,6 +7,7 @@ import { useStore } from "../app/store";
 import { type Overlay, type RenderId, hasLayers } from "../app/types";
 import { KindBadge } from "../ui/KindBadge";
 import { aqiBand } from "../area/air";
+import { FOG_COLOUR, fogLevel, visibilityText } from "../area/fog";
 import { VIEW_MODES } from "../globe/viewModes";
 import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
 import { saveFigure } from "../ui/saveFigure";
@@ -176,6 +177,11 @@ export function LayerPanel() {
             </label>
             {s.airOn && <AirHotspots />}
             <label className="check">
+              <input type="checkbox" checked={s.fogOn} onChange={(e) => s.set({ fogOn: e.target.checked })} />
+              <span>Fog and visibility now <kbd>F</kbd></span>
+            </label>
+            {s.fogOn && <FogList />}
+            <label className="check">
               <input type="checkbox" checked={s.satellitesOn} onChange={(e) => s.set({ satellitesOn: e.target.checked })} />
               <span>Landsat and Sentinel satellites, live <kbd>G</kbd></span>
             </label>
@@ -287,6 +293,30 @@ export function LayerPanel() {
         </div>
       )}
     </aside>
+  );
+}
+
+/** The cities in fog now, thickest first, each a button that opens its visibility card. */
+function FogList() {
+  const cities = useStore((s) => s.cityFog);
+  if (!cities) return <p className="muted">Reading the visibility at 476 cities…</p>;
+  const foggy = cities.filter((c) => c.vis < 1000);
+  return (
+    <div className="muted">
+      <p>{foggy.length ? `Fog now (visibility under 1 km) at ${foggy.length} of ${cities.length} cities, thickest first:` : `No fog at any of ${cities.length} major cities right now; pale dots mark mist under 2 km.`}</p>
+      {foggy.length > 0 && (
+        <ul className="facts-list">
+          {foggy.slice(0, 10).map((c) => (
+            <li key={`${c.name}${c.country}`}>
+              <button className="link" onClick={() => { void getGlobe()?.flyTo(c.lon, c.lat, 400_000, 2); useStore.getState().set({ whatsHere: { lon: c.lon, lat: c.lat } }); }}>
+                <span className="swatch" style={{ background: FOG_COLOUR[fogLevel(c.vis)] }} aria-hidden="true" /> {c.name}, {c.country}: {visibilityText(c.vis)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p><strong>Click any place</strong> for its visibility now, the foggy hours of the next 3 days and what they mean on the road. Modelled visibility: fog is hard to forecast, so check motorway and airport updates too.</p>
+    </div>
   );
 }
 
