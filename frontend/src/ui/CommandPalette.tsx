@@ -33,6 +33,7 @@ function commands(s: S): Command[] {
     { id: "news", group: "Live", label: "Hazards in the news", keys: "N", words: "news stories", run: () => go({ mode: "live", liveTab: "news", selectedStory: null }) },
     layer("air", "Air quality", "airOn", "Q", "smog aqi pm2.5 pollution"),
     layer("fog", "Fog and visibility now", "fogOn", "F", "fog visibility mist haze motorway smog travel"),
+    layer("rivers", "Rivers now and next 30 days", "riversOn", undefined, "river flow discharge flood forecast water level indus"),
     layer("wind", "Surface wind now", "windOn", "B", "wind map gusts"),
     layer("rain", "Rain, past 3 hours", "rainOn", "W", "precipitation snow"),
     layer("clouds", "Clouds, past 24 hours", "cloudsOn", "K", "satellite cloud"),

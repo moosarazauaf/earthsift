@@ -156,6 +156,27 @@ export const TOPICS: Topic[] = [
     preset: { fogOn: true },
   },
   {
+    slug: "river-flow-forecast",
+    title: "River Flow Forecast & Flood Watch, Indus | Earthsift",
+    description: "Free river flow map: today's flow in the Indus, Ganges and 60 large rivers against their usual level, a 30-day GloFAS forecast, and flood-peak warnings.",
+    h1: "River flow forecast and flood watch",
+    intro: "See how high the world's large rivers are running today and where they are heading. Each river's flow comes from the GloFAS flood model of the Copernicus Emergency Management Service, compared with what is usual for that week of the year since 1997 and with the river's typical yearly flood peak.",
+    points: [
+      "About 60 large rivers on the globe, coloured from below usual to heading for a flood peak; 14 points on the Indus and its tributaries",
+      "Click near any river in the world for its flow today, the usual range for the week and the 30-day forecast",
+      "A plain warning when the forecast reaches the river's typical yearly flood peak",
+      "Highest flow on record since 1997, and the numbers as CSV",
+      "Saved places warn you when their river is forecast to rise to its yearly peak",
+    ],
+    faq: [
+      ["What is the water level of the Indus today?", "Open the map with the rivers layer on (it is on by default on this page) and click the Indus at Tarbela, Kalabagh, Chashma, Taunsa, Guddu, Sukkur or Kotri. You get the modelled flow today in cubic metres a second, whether it is usual for the time of year, and the next 30 days."],
+      ["Is a flood coming on my river?", "The card says whether the 30-day forecast reaches the river's typical yearly peak, roughly the flow it reaches every other year, and whether only the wettest forecast runs do. It is a sign to watch, not an official warning; in Pakistan follow the Flood Forecasting Division and the NDMA."],
+      ["Where does the data come from?", "From the Global Flood Awareness System (GloFAS v4) of the Copernicus Emergency Management Service, through Open-Meteo, on a grid about 5 km across. It is a model, not a gauge reading, so it can differ from the river level measured at a barrage."],
+      ["What does cubic metres a second mean?", "How much water passes a point each second. One cubic metre is a thousand litres. The Indus at Sukkur carries a few thousand in winter and passed about 30,000 in the great flood of 2010."],
+    ],
+    preset: { riversOn: true },
+  },
+  {
     slug: "rain-map",
     title: "Live Rain Map of the World, Past 3 Hours | Earthsift",
     description: "Free live global rain and snow map from NASA GPM IMERG satellite precipitation, animated over the past 3 hours on a 3D globe.",

@@ -5,6 +5,19 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.67] - 2026-12-08
+
+### Added
+- **Rivers now: a river watch layer.** 61 large rivers on the globe, 14 of them points on the
+  Indus and its tributaries, each coloured by how it runs today against its usual flow for the
+  week since 1997, and red or orange when the 30-day GloFAS forecast reaches its typical yearly
+  flood peak. The Layers panel lists the rivers running high; click one, there or on the globe,
+  for its flow card. Turn it on in Layers, with Ctrl K ("river"), or by asking Sentri.
+- **A river flow forecast page** (`/river-flow-forecast/`) for people searching for river levels
+  and flood forecasts, with answers to common questions.
+- `frontend/scripts/make-rivers.ts` rebuilds the river list and each river's usual flow; it
+  resumes after the flood service's rate limits or a dropped connection.
+
 ## [0.2.0-alpha.66] - 2026-12-07
 
 ### Added

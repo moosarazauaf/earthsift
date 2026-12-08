@@ -183,10 +183,12 @@ for one place or the whole world.
 Every tropical cyclone of the past 30 days from GDACS: track by strength, forecast path and cone, wind zones
 and the people nearby.
 
-### 🌊 River flow now and for 30 days
-Click near any river and choose **River flow**: today's flow against the usual for the time of year,
-a 30-day forecast from the GloFAS flood model, the river's typical yearly peak and its record.
-Saved places warn when their river is forecast to reach its yearly peak.
+### 🌊 River watch: flow now and for 30 days
+The **Rivers now** layer colours 61 large rivers (14 points on the Indus system) by how they run
+against their usual flow, and flags any the forecast takes to their yearly flood peak. Click near any
+river and choose **River flow** for today's flow against the usual for the time of year, a 30-day
+GloFAS forecast, the typical yearly peak and the record. Saved places warn when their river is rising
+to its peak. See the [river flow forecast](https://moosarazauaf.github.io/earthsift/river-flow-forecast/) page.
 
 ### 🌫️ Fog and visibility
 Press <kbd>F</kbd> for fog now at 476 cities; click any place for its visibility hour by hour for

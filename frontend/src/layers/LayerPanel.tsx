@@ -7,6 +7,7 @@ import { useStore } from "../app/store";
 import { type Overlay, type RenderId, hasLayers } from "../app/types";
 import { KindBadge } from "../ui/KindBadge";
 import { aqiBand } from "../area/air";
+import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
 import { FOG_COLOUR, fogLevel, visibilityText } from "../area/fog";
 import { VIEW_MODES } from "../globe/viewModes";
 import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
@@ -182,6 +183,11 @@ export function LayerPanel() {
             </label>
             {s.fogOn && <FogList />}
             <label className="check">
+              <input type="checkbox" checked={s.riversOn} onChange={(e) => s.set({ riversOn: e.target.checked })} />
+              <span>Rivers now and next 30 days</span>
+            </label>
+            {s.riversOn && <RiverList />}
+            <label className="check">
               <input type="checkbox" checked={s.satellitesOn} onChange={(e) => s.set({ satellitesOn: e.target.checked })} />
               <span>Landsat and Sentinel satellites, live <kbd>G</kbd></span>
             </label>
@@ -316,6 +322,32 @@ function FogList() {
         </ul>
       )}
       <p><strong>Click any place</strong> for its visibility now, the foggy hours of the next 3 days and what they mean on the road. Modelled visibility: fog is hard to forecast, so check motorway and airport updates too.</p>
+    </div>
+  );
+}
+
+/** The watched rivers running highest, each a button that opens its flow card. */
+function RiverList() {
+  const rivers = useStore((s) => s.riverWatch);
+  if (!rivers) return <p className="muted">Reading the flow of about 60 large rivers…</p>;
+  const open = (r: RiverNow) => { void getGlobe()?.flyTo(r.lon, r.lat, 300_000, 2); useStore.getState().set({ whatsHere: { lon: r.lon, lat: r.lat, river: true } }); };
+  const row = (r: RiverNow) => (
+    <li key={`${r.river}${r.place}`}>
+      <button className="link" onClick={() => open(r)}>
+        <span className="swatch" style={{ background: LEVEL_COLOUR[r.level] }} aria-hidden="true" /> {r.river} at {r.place}: {LEVEL_LABEL[r.level].toLowerCase()}
+      </button>
+    </li>
+  );
+  const raised = rivers.filter((r) => r.level !== "normal" && r.level !== "below");
+  return (
+    <div className="muted">
+      <p>{raised.length ? `Running high or heading for a flood peak (${raised.length} of ${rivers.length}):` : `All ${rivers.length} watched rivers are at or below their usual flow.`}</p>
+      {raised.length > 0 && <ul className="facts-list">{raised.slice(0, 10).map(row)}</ul>}
+      <details className="air-ranking">
+        <summary>All {rivers.length} rivers</summary>
+        <ol>{rivers.map(row)}</ol>
+      </details>
+      <p><strong>Click any river</strong>, here or on the globe, for its flow, the usual for the week, the 30-day forecast and its record. GloFAS flood model, about 5 km: modelled flow, not gauge readings or flood warnings.</p>
     </div>
   );
 }

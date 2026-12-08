@@ -41,9 +41,11 @@ const API = "https://flood-api.open-meteo.com/v1/flood";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function get(url: string): Promise<unknown> {
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(url);
+    // A dropped connection is retried like a refusal: the run takes hours and should not die on one.
+    const response = await fetch(url).catch(() => null);
+    if (!response) { if (attempt === 1500) throw new Error(`no connection for ${url}`); await sleep(30000); continue; }
     if (response.ok) return response.json();
-    if (response.status !== 429 || attempt === 60) throw new Error(`${response.status} for ${url}`);
+    if (response.status !== 429 || attempt === 1500) throw new Error(`${response.status} for ${url}`);
     await sleep(65000);
   }
 }

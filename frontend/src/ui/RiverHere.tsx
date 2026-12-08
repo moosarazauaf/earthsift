@@ -43,7 +43,7 @@ export function RiverHere({ lat, lon, place }: { lat: number; lon: number; place
         <span className={`aqi-chip flow-${words.level}`}>{fmt(now.q)}</span>
         <p>
           <strong>{words.word}</strong>
-          <br /><span className="muted">{fmt(now.q)} m³/s today; usually {fmt(river.usualNow.p10)} to {fmt(river.usualNow.p90)} m³/s in this week of the year (since {river.from}){river.km >= 1 && <> · river {river.km.toFixed(0)} km from your click</>}</span>
+          <br /><span className="muted">{fmt(now.q)} m³/s today; usually {fmt(river.usualNow.p10)} to {fmt(river.usualNow.p90)} m³/s in this week of the year (since {river.from}){river.km >= 1 && <> · river {river.km.toFixed(0)} km from this point</>}</span>
         </p>
       </div>
       <p className="air-advice">

@@ -89,7 +89,7 @@ export const TOOLS = [
       parameters: {
         type: "object",
         properties: {
-          wind: { type: "boolean" }, clouds: { type: "boolean" }, rain: { type: "boolean" }, air_quality: { type: "boolean" }, fog: { type: "boolean" },
+          wind: { type: "boolean" }, clouds: { type: "boolean" }, rain: { type: "boolean" }, air_quality: { type: "boolean" }, rivers: { type: "boolean" }, fog: { type: "boolean" },
           earthquakes: { type: "boolean" }, satellites: { type: "boolean" }, water_history: { type: "boolean" }, population: { type: "boolean" },
           earth_today: { type: "string", enum: [...EARTH_LAYERS.map((l) => l.id), "off"], description: "sst sea temperature, ndvi vegetation, soil moisture, aerosol smoke and dust, ozone." },
         },
@@ -225,7 +225,7 @@ export function stateLine(): string {
     const windows = (["before", "flood", "after"] as const).filter((k) => r[k]).map((k) => `${k} ${r[k]!.start} to ${r[k]!.end}`);
     parts.push(`Plan waiting to run: ${run.kind}${windows.length ? `, ${windows.join(", ")}` : ""}.`);
   }
-  const on = [["wind", s.windOn], ["clouds", s.cloudsOn], ["rain", s.rainOn], ["air quality", s.airOn], ["fog", s.fogOn], ["satellites", s.satellitesOn], ["water since 1984", s.waterHistoryOn], ["population", s.populationOn]]
+  const on = [["wind", s.windOn], ["clouds", s.cloudsOn], ["rain", s.rainOn], ["air quality", s.airOn], ["rivers now", s.riversOn], ["fog", s.fogOn], ["satellites", s.satellitesOn], ["water since 1984", s.waterHistoryOn], ["population", s.populationOn]]
     .filter(([, v]) => v).map(([k]) => k);
   if (s.earthLayer) on.push(s.earthLayer);
   if (on.length) parts.push(`Layers on: ${on.join(", ")}.`);
@@ -304,7 +304,7 @@ async function openArea(place: string, sizeKm: number | null): Promise<ToolResul
 }
 
 function showLayers(a: Record<string, unknown>): ToolResult {
-  const flags: [string, string][] = [["wind", "windOn"], ["clouds", "cloudsOn"], ["rain", "rainOn"], ["air_quality", "airOn"], ["fog", "fogOn"], ["satellites", "satellitesOn"], ["water_history", "waterHistoryOn"], ["population", "populationOn"]];
+  const flags: [string, string][] = [["wind", "windOn"], ["clouds", "cloudsOn"], ["rain", "rainOn"], ["air_quality", "airOn"], ["rivers", "riversOn"], ["fog", "fogOn"], ["satellites", "satellitesOn"], ["water_history", "waterHistoryOn"], ["population", "populationOn"]];
   const patch: Record<string, unknown> = {};
   for (const [arg, field] of flags) if (typeof a[arg] === "boolean") patch[field] = a[arg];
   if (typeof a.earthquakes === "boolean") Object.assign(patch, { quakesOn: a.earthquakes }, a.earthquakes ? { mode: "live" } : {});
@@ -312,7 +312,7 @@ function showLayers(a: Record<string, unknown>): ToolResult {
   // Live layers are drawn in Explore and Live; from an analysis screen they would not show.
   if (Object.keys(patch).length && !("mode" in patch) && !["explore", "live"].includes(useStore.getState().mode)) patch.mode = "explore";
   useStore.getState().set({ ...patch, introOpen: false });
-  const names: Record<string, string> = { windOn: "wind", cloudsOn: "clouds", rainOn: "rain", airOn: "air quality", fogOn: "fog", satellitesOn: "satellites", waterHistoryOn: "water since 1984", populationOn: "population", quakesOn: "earthquakes" };
+  const names: Record<string, string> = { windOn: "wind", cloudsOn: "clouds", rainOn: "rain", airOn: "air quality", riversOn: "rivers now", fogOn: "fog", satellitesOn: "satellites", waterHistoryOn: "water since 1984", populationOn: "population", quakesOn: "earthquakes" };
   const said = Object.entries(patch).filter(([k]) => k !== "mode").map(([k, v]) => k === "earthLayer" ? (v ? `${EARTH_LAYERS.find((l) => l.id === v)!.label.toLowerCase()} on` : "Earth today off") : `${names[k]} ${v ? "on" : "off"}`);
   return { result: JSON.stringify({ set: Object.keys(patch) }), say: said.length ? `Done: ${said.join(", ")}.` : "No layer named that I can change." };
 }
