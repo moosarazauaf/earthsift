@@ -43,6 +43,7 @@ import type { NaturalEvent } from "../hazards/events";
 import { STRENGTH_COLOUR, type Storm, type StormTrack } from "../hazards/storms";
 import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
 import { FOG_COLOUR, type CityFog, fogLevel, visibilityText } from "../area/fog";
+import { STRESS, type CityFeels, stressOf } from "../area/thermal";
 import { type Satellite, positionAt, track } from "./satellites";
 import { SHADERS, type ViewMode } from "./viewModes";
 import { type WindField, advect, speedColour } from "./wind";
@@ -934,6 +935,24 @@ export class Globe {
 
   private riverEntities: Entity[] = [];
   private fogEntities: Entity[] = [];
+  private feelsEntities: Entity[] = [];
+
+  /** A dot per city under heat or cold stress, larger the further from comfortable. Ids index the full city list. */
+  setFeelsSpots(cities: (CityFeels & { index: number })[]) {
+    for (const entity of this.feelsEntities) this.viewer.entities.remove(entity);
+    this.feelsEntities = cities.map((c) => this.viewer.entities.add({
+      id: `feels:${c.index}`,
+      name: `${c.name}: feels like ${Math.round(c.feels)} °C, ${STRESS[stressOf(c.feels)].label.toLowerCase()}`,
+      position: Cartesian3.fromDegrees(c.lon, c.lat, 2000),
+      point: {
+        pixelSize: new CallbackProperty(() => (this.iconBase * (6 + Math.min(Math.abs(c.feels - 16), 40) / 5)) / ICON_MIN, false),
+        color: Color.fromCssColorString(STRESS[stressOf(c.feels)].colour).withAlpha(0.9),
+        outlineColor: Color.BLACK.withAlpha(0.5),
+        outlineWidth: 1,
+      },
+    }));
+    this.render();
+  }
 
   /** A pale dot per foggy city, larger the thicker the fog. Ids index the full city list so a pick finds the city. */
   setFogSpots(cities: (CityFog & { index: number })[]) {

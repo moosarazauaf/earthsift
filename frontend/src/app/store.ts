@@ -18,6 +18,7 @@ import { type Alert, type Quake, fetchAlerts, fetchQuakes } from "../hazards/sou
 import { type CityAir, fetchCityAir } from "../area/air";
 import { type RiverNow, fetchRiverWatch } from "../area/riverWatch";
 import { type CityFog, fetchCityFog } from "../area/fog";
+import { type CityFeels, fetchCityFeels } from "../area/thermal";
 import type { District } from "../area/districts";
 import type { NewsFile, NewsStory } from "../news/types";
 import { clampYear, currentYear, datasetForArea, datasetForYear, formatLatLon, squareAround } from "./logic";
@@ -146,6 +147,10 @@ interface State {
   loadRiverWatch: () => Promise<void>;
   /** Visibility now at major cities; null until loaded, shown while `fogOn`. */
   cityFog: CityFog[] | null;
+  /** "Feels like" now at major cities; null until loaded, shown while `feelsOn`. */
+  cityFeels: CityFeels[] | null;
+  feelsOn: boolean;
+  loadCityFeels: () => Promise<void>;
   fogOn: boolean;
   loadCityFog: () => Promise<void>;
   /** A shared analysis link waiting for the visitor to confirm before it downloads anything. */
@@ -373,6 +378,15 @@ export const useStore = create<State>((set, get) => {
         set({ cityAir: await fetchCityAir() });
       } catch {
         set({ cityAir: [], airOn: false, notice: "Air quality could not be loaded from Open-Meteo." });
+      }
+    },
+    cityFeels: null,
+    feelsOn: false,
+    loadCityFeels: async () => {
+      try {
+        set({ cityFeels: await fetchCityFeels() });
+      } catch {
+        set({ cityFeels: [], feelsOn: false, notice: "Temperatures could not be loaded from Open-Meteo." });
       }
     },
     cityFog: null,

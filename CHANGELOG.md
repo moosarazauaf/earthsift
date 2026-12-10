@@ -5,6 +5,20 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.68] - 2026-12-10
+
+### Added
+- **Cold and heat: feels like now.** Press T, or switch on **Cold and heat, feels like now** in
+  Layers (or Ctrl K, "cold wave", "heat index"): the globe marks the cities feeling 0 °C or colder
+  and 32 °C or hotter, and the panel lists the five coldest and hottest. Click any place for the
+  feels-like temperature now (wind chill and humidity added to the air temperature), what to do
+  about it, a 7-day hourly chart, each day's coldest and hottest hour, and the hours as CSV. Heat
+  bands follow the US Weather Service's heat index, cold bands Environment Canada's wind chill.
+- **Severe cold warnings in My places and the area overview** when it will feel like −10 °C or
+  colder, with a reminder never to heat a closed room with a gas heater or charcoal.
+- **A cold wave and heat index page** (`/cold-wave-heat-index-map/`) for people searching for
+  how cold or hot it feels.
+
 ## [0.2.0-alpha.67] - 2026-12-08
 
 ### Added

@@ -20,7 +20,7 @@ export function PlaceBrief({ geometry }: { geometry: AoiGeometry }) {
     <div className="place-brief">
       {line && <p>{line}</p>}
       {brief.warnings.map((w) => <p key={w.kind} className="note">{w.text}</p>)}
-      {!brief.warnings.length && <p className="muted">No heavy rain, dangerous heat, frost, gales, unhealthy air or dense fog in the forecast, and no nearby river heading for its yearly peak.</p>}
+      {!brief.warnings.length && <p className="muted">No heavy rain, dangerous heat, severe cold, frost, gales, unhealthy air or dense fog in the forecast, and no nearby river heading for its yearly peak.</p>}
     </div>
   );
 }

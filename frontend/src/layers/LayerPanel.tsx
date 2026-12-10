@@ -9,6 +9,7 @@ import { KindBadge } from "../ui/KindBadge";
 import { aqiBand } from "../area/air";
 import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
 import { FOG_COLOUR, fogLevel, visibilityText } from "../area/fog";
+import { STRESS, type CityFeels, stressOf } from "../area/thermal";
 import { VIEW_MODES } from "../globe/viewModes";
 import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
 import { saveFigure } from "../ui/saveFigure";
@@ -178,6 +179,11 @@ export function LayerPanel() {
             </label>
             {s.airOn && <AirHotspots />}
             <label className="check">
+              <input type="checkbox" checked={s.feelsOn} onChange={(e) => s.set({ feelsOn: e.target.checked })} />
+              <span>Cold and heat, feels like now <kbd>T</kbd></span>
+            </label>
+            {s.feelsOn && <FeelsList />}
+            <label className="check">
               <input type="checkbox" checked={s.fogOn} onChange={(e) => s.set({ fogOn: e.target.checked })} />
               <span>Fog and visibility now <kbd>F</kbd></span>
             </label>
@@ -299,6 +305,30 @@ export function LayerPanel() {
         </div>
       )}
     </aside>
+  );
+}
+
+/** The coldest and hottest cities by "feels like" now, each a button that opens its card. */
+function FeelsList() {
+  const cities = useStore((s) => s.cityFeels);
+  if (!cities) return <p className="muted">Reading the temperature at 476 cities…</p>;
+  if (!cities.length) return null;
+  const open = (c: CityFeels) => { void getGlobe()?.flyTo(c.lon, c.lat, 400_000, 2); useStore.getState().set({ whatsHere: { lon: c.lon, lat: c.lat } }); };
+  const row = (c: CityFeels) => (
+    <li key={`${c.name}${c.country}`}>
+      <button className="link" onClick={() => open(c)}>
+        <span className="swatch" style={{ background: STRESS[stressOf(c.feels)].colour }} aria-hidden="true" /> {c.name}, {c.country}: feels {Math.round(c.feels)} °C
+      </button>
+    </li>
+  );
+  return (
+    <div className="muted">
+      <p>Coldest now (feels like):</p>
+      <ul className="facts-list">{[...cities].reverse().slice(0, 5).map(row)}</ul>
+      <p>Hottest now:</p>
+      <ul className="facts-list">{cities.slice(0, 5).map(row)}</ul>
+      <p><strong>Click any place</strong> for its feels-like temperature now, what to do about it, and each day's coldest and hottest hour for 7 days. The globe marks cities feeling 0 °C or colder, or 32 °C or hotter.</p>
+    </div>
   );
 }
 

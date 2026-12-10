@@ -80,6 +80,11 @@ export function GlobeViewer() {
           if (storm) state.set({ mode: "live", liveTab: "storms" });
           return;
         }
+        if (id?.startsWith("feels:")) {
+          const c = state.cityFeels?.[Number(id.slice(6))];
+          if (c) state.set({ whatsHere: { lon: c.lon, lat: c.lat } });
+          return;
+        }
         if (id?.startsWith("fog:")) {
           const c = state.cityFog?.[Number(id.slice(4))];
           if (c) state.set({ whatsHere: { lon: c.lon, lat: c.lat } });
@@ -264,6 +269,12 @@ export function GlobeViewer() {
     instance?.setAirSpots(s.airOn ? (s.cityAir ?? []).map((c) => ({ lon: c.lon, lat: c.lat, aqi: c.usAqi, colour: aqiBand(c.usAqi).colour, name: c.name })) : []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.airOn, s.cityAir]);
+  useEffect(() => {
+    if (s.feelsOn && s.cityFeels === null) void s.loadCityFeels();
+    // Only cities under heat or cold stress get a dot: feels like 32 °C and above, or 0 °C and below.
+    instance?.setFeelsSpots(s.feelsOn ? (s.cityFeels ?? []).map((c, index) => ({ ...c, index })).filter((c) => c.feels >= 32 || c.feels <= 0) : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.feelsOn, s.cityFeels]);
   useEffect(() => {
     if (s.fogOn && s.cityFog === null) void s.loadCityFog();
     // Only cities with fog or mist (under 2 km) get a dot, so the map shows where the fog is.

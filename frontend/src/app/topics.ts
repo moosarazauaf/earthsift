@@ -134,6 +134,28 @@ export const TOPICS: Topic[] = [
     preset: { airOn: true },
   },
   {
+    slug: "cold-wave-heat-index-map",
+    title: "Cold Wave & Heat Index Map, Feels Like Now | Earthsift",
+    description: "Free feels-like temperature map: wind chill and heat index at 476 cities now, 7 days hour by hour anywhere, and what to do in a cold wave or heatwave.",
+    h1: "Cold wave and heat index map: feels like now",
+    intro: "How cold or hot it really feels, with wind chill and humidity added to the air temperature. From the weather models through Open-Meteo, graded on the US Weather Service's heat index and Environment Canada's wind chill bands, with plain advice at each level.",
+    points: [
+      "Feels-like temperature now at 476 cities, with the coldest and hottest listed",
+      "Click any place for feels like and air temperature hour by hour for 7 days",
+      "Each day's coldest and hottest hour, to plan travel, work and school runs",
+      "Advice for each level, from chilly to frostbite risk and from warm to heat stroke",
+      "Saved places warn you of severe cold and dangerous heat in the week ahead",
+    ],
+    faq: [
+      ["How cold is it in Gilgit, Skardu or Murree today?", "Open the map with the cold and heat layer on (it is on by default on this page) and click the town. You get the air temperature and how cold it feels with the wind now, and the next 7 days hour by hour."],
+      ["What is wind chill?", "Wind strips heat from exposed skin, so a windy day feels colder than the thermometer says. At a feels-like temperature of minus 10 °C or lower exposed skin can get frostbite with long exposure; at minus 28 °C it can freeze in 10 to 30 minutes."],
+      ["What is the heat index?", "Humid air slows the cooling of sweat, so a humid day feels hotter than the air temperature. At a feels-like temperature of 39 °C or more heat exhaustion and heat stroke become likely with long exposure or hard work."],
+      ["How do I stay safe in a cold wave?", "Wear layers, a hat and gloves, keep babies and older people warm at night, and keep rooms ventilated: gas heaters and charcoal in a closed room cause carbon monoxide poisoning, a common winter death in Pakistan."],
+      ["How accurate is it?", "The values come from weather models through Open-Meteo for the open air at the nearest grid point. Valleys, rooftops and rooms can be colder or hotter; follow your national weather service's warnings."],
+    ],
+    preset: { feelsOn: true },
+  },
+  {
     slug: "fog-map",
     title: "Fog Map & Visibility Forecast Today | Earthsift",
     description: "Free live fog map: visibility now at 476 cities, the foggy hours of the next 3 days anywhere, and what dense fog means for motorways and flights.",

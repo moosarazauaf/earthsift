@@ -190,6 +190,11 @@ river and choose **River flow** for today's flow against the usual for the time 
 GloFAS forecast, the typical yearly peak and the record. Saved places warn when their river is rising
 to its peak. See the [river flow forecast](https://moosarazauaf.github.io/earthsift/river-flow-forecast/) page.
 
+### 🥶 Cold and heat: feels like now
+Press <kbd>T</kbd> for the feels-like temperature at 476 cities; click any place for wind chill or
+heat index now, advice for each level, and each day's coldest and hottest hour for 7 days. See the
+[cold wave and heat index map](https://moosarazauaf.github.io/earthsift/cold-wave-heat-index-map/).
+
 ### 🌫️ Fog and visibility
 Press <kbd>F</kbd> for fog now at 476 cities; click any place for its visibility hour by hour for
 3 days, when each foggy spell starts and lifts, and advice for drivers. See the

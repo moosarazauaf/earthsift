@@ -14,6 +14,8 @@ export const HEAVY_RAIN_MM = 50;
 export const SEVERE_RAIN_MM = 100;
 /** "Feels like" of 39 °C or more: the US Weather Service's danger band for heat illness. */
 export const HEAT_FEELS_C = 39;
+/** "Feels like" of -10 °C or less: Environment Canada's moderate wind-chill risk, when exposed skin can get frostbite. */
+export const COLD_FEELS_C = -10;
 /** Gusts of 62 km/h or more: gale force (Beaufort 8), when branches break and walking is hard. */
 export const GALE_KMH = 62;
 /** US AQI above 150: unhealthy for everyone, not only sensitive groups. */
@@ -25,6 +27,8 @@ export interface OutlookDay {
   tmax: number;
   tmin: number;
   feels: number;
+  /** Coldest "feels like" of the day, when the forecast gives it. */
+  feelsMin?: number | null;
   gust: number;
   /** FAO reference evapotranspiration (mm): water a well-watered grass field would lose. */
   et0: number;
@@ -33,7 +37,7 @@ export interface OutlookDay {
 }
 
 export interface Warning {
-  kind: "rain" | "heat" | "frost" | "wind" | "air" | "river" | "fog";
+  kind: "rain" | "heat" | "frost" | "wind" | "air" | "river" | "fog" | "cold";
   /** The days it applies to, in order. */
   dates: string[];
   text: string;
@@ -55,7 +59,7 @@ export function parseOutlook(weather: unknown, air: unknown): OutlookDay[] {
     const v = ["precipitation_sum", "temperature_2m_max", "temperature_2m_min", "apparent_temperature_max", "wind_gusts_10m_max", "et0_fao_evapotranspiration"].map((k) => num(d[k]?.[i]));
     if (v.some((x) => x === null)) return;
     const [rain, tmax, tmin, feels, gust, et0] = v as number[];
-    days.push({ date, rain: rain!, tmax: tmax!, tmin: tmin!, feels: feels!, gust: gust!, et0: et0!, aqi: aqiByDay.get(date) ?? null });
+    days.push({ date, rain: rain!, tmax: tmax!, tmin: tmin!, feels: feels!, feelsMin: num(d.apparent_temperature_min?.[i]), gust: gust!, et0: et0!, aqi: aqiByDay.get(date) ?? null });
   });
   return days;
 }
@@ -82,6 +86,8 @@ export function warnings(days: OutlookDay[]): Warning[] {
   }
   const hot = pick((d) => d.feels >= HEAT_FEELS_C);
   if (hot.length) out.push({ kind: "heat", dates: hot.map((d) => d.date), text: `Dangerous heat: feels like up to ${Math.round(Math.max(...hot.map((d) => d.feels)))} °C (${list(hot.map((d) => d.date))}). Heat illness is likely with long exposure or hard work outdoors.` });
+  const cold = pick((d) => d.feelsMin != null && d.feelsMin <= COLD_FEELS_C);
+  if (cold.length) out.push({ kind: "cold", dates: cold.map((d) => d.date), text: `Severe cold: feels like down to ${Math.round(Math.min(...cold.map((d) => d.feelsMin!)))} °C (${list(cold.map((d) => d.date))}). Exposed skin can get frostbite; keep babies and older people warm, and never heat a closed room with a gas heater or charcoal.` });
   const frost = pick((d) => d.tmin <= 0);
   if (frost.length) out.push({ kind: "frost", dates: frost.map((d) => d.date), text: `Frost: down to ${Math.round(Math.min(...frost.map((d) => d.tmin)))} °C at night (${list(frost.map((d) => d.date))}). Protect seedlings and tender crops, and pipes.` });
   const gale = pick((d) => d.gust >= GALE_KMH);
@@ -126,7 +132,7 @@ export function cleanestWindow(hours: AirHour[], now: string, span = 3): { start
 export async function fetchOutlook(lat: number, lon: number, signal?: AbortSignal): Promise<{ days: OutlookDay[]; air: ReturnType<typeof cleanestWindow> }> {
   const where = `latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&timezone=auto`;
   const [weather, air] = await Promise.all([
-    getJson(`${FORECAST}?${where}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,apparent_temperature_max,wind_gusts_10m_max,et0_fao_evapotranspiration&forecast_days=7`, signal),
+    getJson(`${FORECAST}?${where}&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,wind_gusts_10m_max,et0_fao_evapotranspiration&forecast_days=7`, signal),
     // The air forecast is a bonus: the outlook still stands without it.
     getJson(`${AIR}?${where}&hourly=us_aqi&forecast_days=5`, signal).catch(() => null),
   ]);
