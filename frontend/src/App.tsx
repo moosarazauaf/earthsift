@@ -8,7 +8,7 @@ import { LiveHud } from "./hazards/LiveHud";
 import { StormCard } from "./hazards/StormPanel";
 import { Readout } from "./ui/Readout";
 import { ContextPanel } from "./analysis/ContextPanel";
-import { decodeView, parseAt } from "./app/logic";
+import { decodeView, parseAt, parseHere } from "./app/logic";
 import { decodeRun, modeForRun } from "./app/shareRun";
 import { useStore } from "./app/store";
 import { SwipeHandle } from "./compare/SwipeHandle";
@@ -37,6 +37,14 @@ function restoreFromUrl() {
   const at = parseAt(window.location.search);
   const query = new URLSearchParams(window.location.search);
   if ((query.has("at") && !at) || (hasRun && !decodeRun(query.get("run")))) store.set({ notice: "This link is damaged or out of date, so it could not be opened." });
+  const here = parseHere(window.location.search);
+  if (query.has("here") && !here) store.set({ notice: "This link is damaged or out of date, so it could not be opened." });
+  if (here) {
+    // The page's own layer is already on (see topics.ts); open the card at the shared point.
+    store.set({ introOpen: false, whatsHere: { lat: here.lat, lon: here.lon, river: here.card === "river" } });
+    void getGlobe()?.flyTo(here.lon, here.lat, 300_000, 0);
+    return;
+  }
   if (at) {
     useStore.getState().analyseAt(at.lon, at.lat, at.km);
     void getGlobe()?.flyTo(at.lon, at.lat, at.km * 4000, 0);

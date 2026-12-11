@@ -5,6 +5,20 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.69] - 2026-12-11
+
+### Added
+- **Share any place card.** The river, fog, cold and heat, air and wind cards have a **Share**
+  button: on a phone it opens the share sheet (WhatsApp, SMS, mail), on a computer it copies a
+  one-line summary (for example "Sukkur District, Pakistan: river flow 1,749 m³/s today, usual
+  for the time of year") and a link. The link opens the same card at the same place, on the
+  page for that layer (`/river-flow-forecast/?here=27.68,68.85&card=river`), so its preview in
+  a chat app carries that page's title and description.
+
+### Fixed
+- The first-visit tips no longer cover a place card, so someone opening a shared card sees it
+  straight away.
+
 ## [0.2.0-alpha.68] - 2026-12-10
 
 ### Added

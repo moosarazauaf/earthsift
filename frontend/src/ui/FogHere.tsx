@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { downloadText } from "../analysis/download";
+import { ShareCard } from "./share";
 import { FOG_ADVICE, FOG_COLOUR, type FogPoint, dayName, fetchFogPoint, fogLevel, fogSpells, visibilityText } from "../area/fog";
 
 const W = 300, H = 72, TOP = 5000, MARKS = [200, 500, 1000];
@@ -59,6 +60,8 @@ export function FogHere({ lat, lon, place }: { lat: number; lon: number; place: 
         </ul>
       ) : <p className="muted">No fog (visibility under 1 km) in the forecast for the next 3 days.</p>}
       <p className="muted">Modelled visibility through Open-Meteo: fog forms and clears over a few hundred metres and is hard to forecast, so treat this as a guide and check motorway police and airport updates before you travel.</p>
+      <ShareCard card="fog" lat={lat} lon={lon} title={`Fog at ${place}`}
+        text={`${place}: ${level === "clear" ? "no fog now" : `${level} fog now`}, visibility about ${visibilityText(now.vis)}${spells[0] ? `; fog ${dayName(spells[0].start)} ${spells[0].start.slice(11, 16)} to ${spells[0].end.slice(11, 13)}:59, down to ${visibilityText(spells[0].worst.vis)}` : "; no fog in the next 3 days"}`} />
       <button onClick={() => downloadText(`earthsift-visibility-${lat.toFixed(2)}_${lon.toFixed(2)}.csv`, "text/csv", csv())}>Download hourly visibility (CSV)</button>
     </div>
   );

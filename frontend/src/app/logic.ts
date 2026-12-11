@@ -88,6 +88,24 @@ export function parseAt(query: string): { lon: number; lat: number; km: number }
   return Math.abs(lon) <= 180 && Math.abs(lat) <= 90 && km >= 1 && km <= 50 ? { lon, lat, km } : null;
 }
 
+/** The place cards a link can open, each on the page whose layer it belongs to. */
+export const HERE_CARDS = { river: "river-flow-forecast", fog: "fog-map", feels: "cold-wave-heat-index-map", air: "air-quality-map", wind: "wind-map" } as const;
+export type HereCard = keyof typeof HERE_CARDS;
+
+/** "<page>/?here=lat,lon&card=river": a place card someone shared. */
+export const hereLink = (base: string, card: HereCard, lat: number, lon: number) => `${base}${HERE_CARDS[card]}/?here=${lat.toFixed(4)},${lon.toFixed(4)}&card=${card}`;
+
+/** The point and card of a shared place-card link; anything malformed or out of range gives null. */
+export function parseHere(query: string): { lat: number; lon: number; card: HereCard | null } | null {
+  const params = new URLSearchParams(query);
+  const parts = (params.get("here") ?? "").split(",").map(Number);
+  if (parts.length !== 2 || parts.some((v) => !Number.isFinite(v))) return null;
+  const [lat, lon] = parts as [number, number];
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const card = params.get("card");
+  return { lat, lon, card: card && card in HERE_CARDS ? (card as HereCard) : null };
+}
+
 export const atLink = (base: string, lon: number, lat: number, km: number) => `${base}?at=${lon.toFixed(4)},${lat.toFixed(4)},${km}`;
 
 /** Parse a query string, ignoring anything malformed rather than trusting it. */

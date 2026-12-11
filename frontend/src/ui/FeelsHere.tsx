@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { downloadText } from "../analysis/download";
+import { ShareCard } from "./share";
 import { dayName } from "../area/outlook";
 import { type FeelsPoint, STRESS, feelsDays, fetchFeelsPoint, stressOf } from "../area/thermal";
 
@@ -62,6 +63,7 @@ export function FeelsHere({ lat, lon, place }: { lat: number; lon: number; place
         ))}
       </ul>
       <p className="muted">"Feels like" adds wind chill and humidity to the air temperature. Weather models through Open-Meteo, for the open air: a cold house at night or a hot room under a tin roof can be worse.</p>
+      <ShareCard card="feels" lat={lat} lon={lon} title={`Feels like at ${place}`} text={`${place}: feels like ${deg(now.feels)} now (${stress.label.toLowerCase()}), air ${deg(now.temp)}`} />
       <button onClick={() => downloadText(`earthsift-feels-like-${lat.toFixed(2)}_${lon.toFixed(2)}.csv`, "text/csv", csv())}>Download hourly temperature (CSV)</button>
     </div>
   );

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { downloadText } from "../analysis/download";
+import { ShareCard } from "./share";
 import { type River, fetchRiver, flowWords, riverCsv, usualFor } from "../area/river";
 
 const W = 300, H = 80;
@@ -65,6 +66,8 @@ export function RiverHere({ lat, lon, place }: { lat: number; lon: number; place
         <figcaption className="muted">Last 60 days, then the 30-day forecast (dashed, with the spread of forecast runs). Grey: the usual range for each day{showPeak && "; red dashes: the typical yearly peak"}.</figcaption>
       </figure>
       <p className="muted">Highest on record since {river.from}: {fmt(river.record.q)} m³/s on {day(river.record.date)} {river.record.date.slice(0, 4)}. GloFAS flood model through Open-Meteo, about 5 km across: modelled flow, not a gauge reading, and not a flood warning.</p>
+      <ShareCard card="river" lat={lat} lon={lon} title={`River flow near ${place}`}
+        text={`${place}: river flow ${fmt(now.q)} m³/s today, ${words.word.toLowerCase()}; ${top.q >= river.yearlyPeak ? `forecast to reach its typical yearly peak around ${day(top.date)}` : `forecast high ${fmt(top.q)} m³/s around ${day(top.date)}`}`} />
       <button onClick={() => downloadText(`earthsift-river-${river.lat.toFixed(2)}_${river.lon.toFixed(2)}.csv`, "text/csv", riverCsv(river, place))}>Download river flow (CSV)</button>
     </div>
   );

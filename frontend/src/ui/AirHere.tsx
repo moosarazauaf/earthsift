@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { downloadText } from "../analysis/download";
+import { ShareCard } from "./share";
 import { WHO_PM25_DAY, aqiBand } from "../area/air";
 import { type AirPoint, airAdvice, airCsv, airDays, fetchAirPoint } from "../area/airPoint";
 import { cleanestWindow } from "../area/outlook";
@@ -58,6 +59,7 @@ export function AirHere({ lat, lon, place }: { lat: number; lon: number; place: 
         ))}
       </ul>
       <p className="muted">CAMS atmosphere model through Open-Meteo, about 40 km across: the air of the region, not one street, and not a health warning.</p>
+      <ShareCard card="air" lat={lat} lon={lon} title={`Air quality at ${place}`} text={`${place}: US AQI ${Math.round(now.aqi)} now, ${band.label.toLowerCase()}; PM2.5 ${(now.pm25 / WHO_PM25_DAY).toFixed(1)} times the WHO daily guideline`} />
       <button onClick={() => downloadText(`earthsift-air-${lat.toFixed(2)}_${lon.toFixed(2)}.csv`, "text/csv", airCsv(air.hours, lat, lon, place))}>Download hourly air quality (CSV)</button>
     </div>
   );

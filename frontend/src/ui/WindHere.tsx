@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { downloadText } from "../analysis/download";
+import { ShareCard } from "./share";
 import { type WindHour, beaufort, compass, fetchWindHours, rose, windCsv } from "../globe/windPoint";
 
 const W = 300, H = 72;
@@ -54,6 +55,7 @@ export function WindHere({ lat, lon, place }: { lat: number; lon: number; place:
         </svg>
         <p className="muted">Wind rose, next 7 days: mostly from the <strong>{compass(shares.indexOf(Math.max(...shares)) * 45)}</strong>. Open-Meteo forecast for this spot (best available model, about 1 to 25 km across), 10 m above ground.</p>
       </div>
+      <ShareCard card="wind" lat={lat} lon={lon} title={`Wind at ${place}`} text={`${place}: wind ${Math.round(now.speed)} km/h from the ${compass(now.dir)}, gusts ${Math.round(now.gust)} km/h`} />
       <button onClick={() => downloadText(`earthsift-wind-${lat.toFixed(2)}_${lon.toFixed(2)}.csv`, "text/csv", windCsv(hours, lat, lon, place))}>Download hourly wind data (CSV)</button>
     </div>
   );

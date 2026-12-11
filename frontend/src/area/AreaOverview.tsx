@@ -36,6 +36,7 @@ import { type Hour, WET_BULB_DANGER, WET_BULB_HEAVY, fetchFieldHours, heatWindow
 import { type SolarProfile, YIELD_FACTOR, fetchSolar } from "./solar";
 import { type CloudHours, type OutlookDay, cleanestWindow, cloudAt, cloudWords, dayName, fetchCloudHours, fetchOutlook, warnings, waterBalance } from "./outlook";
 import { Icon } from "../ui/Icon";
+import { shareText } from "../ui/share";
 
 const SIZES = [2, 5, 10, 25] as const;
 const NEWS_KM = 150;
@@ -206,20 +207,6 @@ function FieldWork({ lat, lon }: { lat: number; lon: number }) {
 // ---- sharing and the jump bar ---------------------------------------------------------------
 
 const overviewLink = (centre: [number, number], km: number) => atLink(`${window.location.origin}${window.location.pathname}`, centre[0], centre[1], km);
-
-/** The phone's share sheet where there is one (WhatsApp, SMS, mail), else the clipboard. */
-async function shareText(title: string, url: string, text?: string) {
-  const set = useStore.getState().set;
-  try {
-    // On a desktop the system share sheet is unexpected; the clipboard is what people want there.
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title, text, url }); return; }
-    await navigator.clipboard.writeText(text ? `${text}\n${url}` : url);
-    set({ notice: text ? "The summary and link are copied: paste them into a message." : "Link copied: it opens this overview." });
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "AbortError") return; // the visitor closed the share sheet
-    set({ notice: `Copy this link: ${url}` });
-  }
-}
 
 const AREA_TABS: { id: AreaTab; label: string }[] = [
   { id: "summary", label: "Summary" }, { id: "land", label: "Land" }, { id: "people", label: "People" },

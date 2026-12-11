@@ -12,9 +12,10 @@ const seen = () => { try { return localStorage.getItem(KEY) === "1"; } catch { r
 export function FirstVisit() {
   const introOpen = useStore((s) => s.introOpen);
   const mode = useStore((s) => s.mode);
+  const placeOpen = useStore((s) => s.whatsHere !== null);
   const [done, setDone] = useState(seen);
-  // Only on the open globe: not over the opening screen, an analysis or a shared link's overview.
-  if (done || introOpen || !["explore", "live"].includes(mode)) return null;
+  // Only on the open globe: not over the opening screen, an analysis, a shared link's overview or a place card.
+  if (done || introOpen || placeOpen || !["explore", "live"].includes(mode)) return null;
   const close = () => { try { localStorage.setItem(KEY, "1"); } catch { /* private window: show again next time */ } setDone(true); };
   return (
     <aside className="first-visit" aria-label="Getting started">
