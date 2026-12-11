@@ -82,6 +82,8 @@ interface State {
   earthLayer: string | null;
   /** JRC Global Surface Water occurrence, 1984 to 2021. */
   waterHistoryOn: boolean;
+  /** Tree cover loss shown on the globe since this year (2001 to 2025), or null when off. */
+  forestLossFrom: number | null;
   /** Live Earth-observation satellites, and real-time day and night shading. */
   satellitesOn: boolean;
   windOn: boolean;
@@ -326,6 +328,7 @@ export const useStore = create<State>((set, get) => {
     populationOn: false,
     earthLayer: null,
     waterHistoryOn: false,
+    forestLossFrom: null,
     satellitesOn: false,
     windOn: false,
     windTime: null,

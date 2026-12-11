@@ -190,6 +190,11 @@ river and choose **River flow** for today's flow against the usual for the time 
 GloFAS forecast, the typical yearly peak and the record. Saved places warn when their river is rising
 to its peak. See the [river flow forecast](https://moosarazauaf.github.io/earthsift/river-flow-forecast/) page.
 
+### 🌳 Deforestation map
+Layers → **Tree cover loss since 2001**: every 30 m pixel of tree cover lost from 2001 to 2025, coloured by
+year (Hansen et al. / University of Maryland, via Global Forest Watch). Loss includes fire, storms and
+plantation harvests, so it is not all deforestation.
+
 ### 📤 Share what you see
 Every place card (river, fog, cold and heat, air, wind) has a **Share** button: a one-line summary and
 a link that opens the same card at the same place, ready for WhatsApp.

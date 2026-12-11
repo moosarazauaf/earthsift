@@ -10,6 +10,7 @@ import { aqiBand } from "../area/air";
 import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
 import { FOG_COLOUR, fogLevel, visibilityText } from "../area/fog";
 import { STRESS, type CityFeels, stressOf } from "../area/thermal";
+import { LOSS_GRADIENT, LOSS_PERIODS } from "../area/forestLoss";
 import { VIEW_MODES } from "../globe/viewModes";
 import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
 import { saveFigure } from "../ui/saveFigure";
@@ -236,6 +237,23 @@ export function LayerPanel() {
               <input type="checkbox" checked={s.populationOn} onChange={(e) => s.set({ populationOn: e.target.checked })} />
               <span>Population density, 2020</span>
             </label>
+            <label className="check">
+              <input type="checkbox" checked={s.forestLossFrom !== null} onChange={(e) => s.set({ forestLossFrom: e.target.checked ? 2001 : null })} />
+              <span>Tree cover loss since 2001</span>
+            </label>
+            {s.forestLossFrom !== null && (
+              <div className="muted">
+                <label className="field">
+                  <span>Show loss</span>
+                  <select value={s.forestLossFrom} onChange={(e) => s.set({ forestLossFrom: Number(e.target.value) })}>
+                    {LOSS_PERIODS.map((p) => <option key={p.id} value={p.from}>{p.label}</option>)}
+                  </select>
+                </label>
+                <div className="pop-legend" style={{ background: LOSS_GRADIENT }} aria-hidden="true" />
+                <div className="pop-scale"><span>2001</span><span>2013</span><span>2025</span></div>
+                <p>Where tree cover (at least 30% canopy in 2000) was lost, coloured by year, from the 30 m Landsat record (Hansen et al., University of Maryland, via Global Forest Watch). Loss includes clearing, fire, storms and harvests in plantations, so it is not all deforestation, and regrowth is not shown. For counts in an area, open <strong>Analyse → Forests</strong>.</p>
+              </div>
+            )}
             <label className="check">
               <input type="checkbox" checked={s.waterHistoryOn} onChange={(e) => s.set({ waterHistoryOn: e.target.checked })} />
               <span>Water since 1984: rivers, lakes and past floods</span>

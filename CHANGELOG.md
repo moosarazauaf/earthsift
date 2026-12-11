@@ -5,6 +5,17 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.70] - 2026-12-11
+
+### Added
+- **Tree cover loss layer.** Layers → "Tree cover loss since 2001" shows every 30 m pixel of
+  tree cover lost from 2001 to 2025 (Hansen et al., University of Maryland, via Global Forest
+  Watch), coloured by year from pale yellow to deep red. Show all years, the last 10 or 5
+  years, or 2025 alone. Global Forest Watch serves the tiles as data (year in blue, share of
+  loss in red); Earthsift colours them in the browser. Also in the command palette and to
+  Sentri ("show tree cover loss").
+- New page `/deforestation-map/` that opens with the layer on.
+
 ## [0.2.0-alpha.69] - 2026-12-11
 
 ### Added

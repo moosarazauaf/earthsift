@@ -32,6 +32,7 @@ function commands(s: S): Command[] {
     { id: "alerts", group: "Live", label: "Agency alerts", hint: "GDACS red and orange alerts", words: "gdacs warning", run: () => go({ mode: "live", liveTab: "alerts" }) },
     { id: "news", group: "Live", label: "Hazards in the news", keys: "N", words: "news stories", run: () => go({ mode: "live", liveTab: "news", selectedStory: null }) },
     layer("air", "Air quality", "airOn", "Q", "smog aqi pm2.5 pollution"),
+    { id: "loss", group: "Layers", label: "Tree cover loss since 2001", on: s.forestLossFrom !== null, words: "deforestation forest loss trees logging clearing", run: () => go({ forestLossFrom: s.forestLossFrom === null ? 2001 : null }) },
     layer("feels", "Cold and heat, feels like now", "feelsOn", "T", "cold wave wind chill heat index temperature heatwave frost feels like"),
     layer("fog", "Fog and visibility now", "fogOn", "F", "fog visibility mist haze motorway smog travel"),
     layer("rivers", "Rivers now and next 30 days", "riversOn", undefined, "river flow discharge flood forecast water level indus"),

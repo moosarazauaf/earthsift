@@ -134,6 +134,27 @@ export const TOPICS: Topic[] = [
     preset: { airOn: true },
   },
   {
+    slug: "deforestation-map",
+    title: "Deforestation Map: Tree Cover Loss 2001–2025 | Earthsift",
+    description: "Free deforestation map of the world: tree cover lost each year from 2001 to 2025 at 30 m from Landsat, on a 3D globe, with forest change counts for any area.",
+    h1: "Deforestation map: tree cover loss 2001 to 2025",
+    intro: "See where the world's forests have been cleared, burned or harvested since 2001, year by year. The 30 m Landsat record of tree cover loss from the University of Maryland (Hansen et al. 2013, updated to 2025) through Global Forest Watch, coloured from pale yellow for early loss to deep red for the most recent.",
+    points: [
+      "Tree cover loss for every year from 2001 to 2025, anywhere on Earth, at 30 m",
+      "Show all years, the last 10 or 5 years, or 2025 alone",
+      "Zoom from a whole continent to one valley on a 3D globe with satellite imagery beneath",
+      "Draw an area and run ForestEye for tree cover gained and lost each year since 2017 at 10 m, and Landsat canopy loss since 1985",
+      "Carbon stock of any forest in plants and soil, with its uncertainty",
+    ],
+    faq: [
+      ["Is all tree cover loss deforestation?", "No. Loss means a 30 m pixel that had at least 30% tree canopy in 2000 lost it in a given year. That includes permanent clearing for farms or towns, but also wildfire, storms, disease and the harvest of plantations that are later replanted. Regrowth is not shown."],
+      ["Where is deforestation happening in Pakistan?", "Turn on the layer and zoom to the northern mountains: most of Pakistan's tree cover is in Khyber Pakhtunkhwa, Gilgit-Baltistan and Azad Kashmir, with riverine and irrigated plantations along the Indus. Losses there are small in area, so zoom in to valley level to see them."],
+      ["Where does the data come from?", "From the Global Forest Change dataset of Hansen and colleagues at the University of Maryland (Science, 2013), updated every year to 2025, served by Global Forest Watch. Methods changed over the years, so compare years with care."],
+      ["Can I measure how much forest an area lost?", "Yes: draw or search an area, open Analyse, then Forests. ForestEye counts tree cover gained and lost each year since 2017 from 10 m maps, and a Landsat check finds canopy loss since 1985."],
+    ],
+    preset: { forestLossFrom: 2001 },
+  },
+  {
     slug: "cold-wave-heat-index-map",
     title: "Cold Wave & Heat Index Map, Feels Like Now | Earthsift",
     description: "Free feels-like temperature map: wind chill and heat index at 476 cities now, 7 days hour by hour anywhere, and what to do in a cold wave or heatwave.",
