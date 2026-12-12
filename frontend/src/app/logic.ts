@@ -89,7 +89,7 @@ export function parseAt(query: string): { lon: number; lat: number; km: number }
 }
 
 /** The place cards a link can open, each on the page whose layer it belongs to. */
-export const HERE_CARDS = { river: "river-flow-forecast", fog: "fog-map", feels: "cold-wave-heat-index-map", air: "air-quality-map", wind: "wind-map" } as const;
+export const HERE_CARDS = { river: "river-flow-forecast", fog: "fog-map", feels: "cold-wave-heat-index-map", air: "air-quality-map", wind: "wind-map", forest: "deforestation-map" } as const;
 export type HereCard = keyof typeof HERE_CARDS;
 
 /** "<page>/?here=lat,lon&card=river": a place card someone shared. */

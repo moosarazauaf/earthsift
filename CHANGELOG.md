@@ -5,6 +5,16 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.71] - 2026-12-12
+
+### Added
+- **Forest loss here.** With the tree cover loss layer on, a click on any place adds a card: the
+  hectares of tree cover lost within 5 km in each year from 2001 to 2025, a bar chart coloured
+  like the layer, the worst year, whether loss has sped up or slowed down lately, and Share and
+  CSV buttons. Earthsift counts the Global Forest Watch tiles itself at about 19 m; an
+  independent recount at twice the resolution agreed within 0.1% (Ariquemes, Brazil: 955 ha,
+  worst year 2004). Shared links open the card on `/deforestation-map/`.
+
 ## [0.2.0-alpha.70] - 2026-12-11
 
 ### Added

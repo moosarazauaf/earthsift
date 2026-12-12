@@ -13,7 +13,7 @@ describe("place card links", () => {
   });
 
   it("every card's page exists", () => {
-    for (const card of ["river", "fog", "feels", "air", "wind"] as const) {
+    for (const card of ["river", "fog", "feels", "air", "wind", "forest"] as const) {
       const path = new URL(hereLink("https://x.test/earthsift/", card, 0, 0)).pathname;
       expect(TOPICS.some((t) => path === `/earthsift/${t.slug}/`), card).toBe(true);
     }

@@ -47,3 +47,69 @@ export function recolourLoss(px: Uint8ClampedArray, from: number = LOSS_FIRST): 
 }
 
 export const lossTileUrl = (from: number) => `${LOSS_TILES}/{z}/{x}/{y}.png?start_year=${from}&end_year=${LOSS_LAST}&tree_cover_density_threshold=30`;
+
+/** Zoom 12 tiles: 512 px across about 10 km at the equator, so each pixel (~19 m) is finer than the 30 m data. */
+const COUNT_ZOOM = 12, TILE = 512;
+const EARTH_M = 40075016.686;
+
+export interface LossHere { radiusKm: number; circleHa: number; byYear: { year: number; ha: number }[]; totalHa: number }
+
+/**
+ * Add one tile's lost area to `ha` (indexed by year - 2001), counting pixels within `rPix` of the centre.
+ * Positions are in whole-world pixels at the counting zoom; red is the share of the pixel that was lost.
+ */
+export function countLoss(px: Uint8ClampedArray, tileX: number, tileY: number, cx: number, cy: number, rPix: number, pixelHa: number, ha: number[]): void {
+  for (let j = 0; j < TILE; j++) {
+    const dy = tileY * TILE + j + 0.5 - cy;
+    if (Math.abs(dy) > rPix) continue;
+    for (let i = 0; i < TILE; i++) {
+      const k = (j * TILE + i) * 4;
+      if (px[k + 3] === 0 || px[k + 2] === 0) continue; // no loss, or a year lost to averaging
+      const dx = tileX * TILE + i + 0.5 - cx;
+      if (dx * dx + dy * dy > rPix * rPix) continue;
+      const y = px[k + 2]! - 1;
+      if (y < ha.length) ha[y]! += pixelHa * px[k]! / 255;
+    }
+  }
+}
+
+/** Tree cover lost each year 2001 to 2025 within `radiusKm` of a point, read from the same tiles as the layer. */
+export async function fetchLossHere(lat: number, lon: number, radiusKm = 5, signal?: AbortSignal): Promise<LossHere> {
+  const n = 2 ** COUNT_ZOOM, world = n * TILE;
+  const cx = ((lon + 180) / 360) * world;
+  const s = Math.sin((lat * Math.PI) / 180);
+  const cy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world;
+  const pixelM = (EARTH_M * Math.cos((lat * Math.PI) / 180)) / world;
+  const rPix = (radiusKm * 1000) / pixelM;
+  const ha = new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
+  const url = lossTileUrl(LOSS_FIRST).replace("{z}", String(COUNT_ZOOM));
+  const tiles: [number, number][] = [];
+  for (let ty = Math.floor((cy - rPix) / TILE); ty <= Math.floor((cy + rPix) / TILE); ty++)
+    for (let tx = Math.floor((cx - rPix) / TILE); tx <= Math.floor((cx + rPix) / TILE); tx++) tiles.push([tx, ty]);
+  await Promise.all(tiles.map(async ([tx, ty]) => {
+    const res = await fetch(url.replace("{x}", String(((tx % n) + n) % n)).replace("{y}", String(ty)), { signal });
+    if (res.status === 404 || res.status === 204) return; // no loss data in this tile (sea, desert)
+    if (!res.ok) throw new Error(`Tree cover loss tile: HTTP ${res.status}`);
+    const bitmap = await createImageBitmap(await res.blob());
+    const ctx = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(bitmap, 0, 0);
+    // tx stays unwrapped here, so a circle across the antimeridian still lines up; only the request wraps.
+    countLoss(ctx.getImageData(0, 0, TILE, TILE).data, tx, ty, cx, cy, rPix, (pixelM * pixelM) / 10_000, ha);
+  }));
+  const byYear = ha.map((v, i) => ({ year: LOSS_FIRST + i, ha: v }));
+  return { radiusKm, circleHa: Math.PI * radiusKm * radiusKm * 100, byYear, totalHa: ha.reduce((a, b) => a + b, 0) };
+}
+
+/** Loss in the last five years against the five before, in words; null when there is too little to compare. */
+export function lossTrend(byYear: { year: number; ha: number }[]): string | null {
+  const sum = (from: number, to: number) => byYear.filter((y) => y.year >= from && y.year <= to).reduce((a, y) => a + y.ha, 0);
+  const recent = sum(LOSS_LAST - 4, LOSS_LAST), before = sum(LOSS_LAST - 9, LOSS_LAST - 5);
+  const total = sum(LOSS_FIRST, LOSS_LAST);
+  if (total < 1) return null;
+  if (recent + before < 0.1 * total) return "mostly in the past: little since 2016";
+  if (before < 0.5) return recent > 0.5 * total ? "nearly all of it in the last five years" : "back again in 2021–2025 after a quiet 2016–2020";
+  const ratio = recent / before;
+  if (ratio > 1.25) return `faster lately: ${ratio.toFixed(1)} times as much in 2021–2025 as in 2016–2020`;
+  if (ratio < 0.8) return `slower lately: ${Math.round((1 - ratio) * 100)}% less in 2021–2025 than in 2016–2020`;
+  return "about as fast in 2021–2025 as in 2016–2020";
+}

@@ -13,6 +13,7 @@ import { AirHere } from "./AirHere";
 import { RiverHere } from "./RiverHere";
 import { FogHere } from "./FogHere";
 import { FeelsHere } from "./FeelsHere";
+import { ForestHere } from "./ForestHere";
 
 export function WhatsHere() {
   const point = useStore((s) => s.whatsHere);
@@ -21,6 +22,7 @@ export function WhatsHere() {
   const airOn = useStore((s) => s.airOn);
   const fogOn = useStore((s) => s.fogOn);
   const feelsOn = useStore((s) => s.feelsOn);
+  const lossOn = useStore((s) => s.forestLossFrom !== null);
   const [name, setName] = useState<string | null>(null);
   const [facts, setFacts] = useState<PointFacts | null>(null);
   const [river, setRiver] = useState(false);
@@ -48,6 +50,7 @@ export function WhatsHere() {
         {facts?.water != null && <> · {waterWords(facts.water)}</>}
         {!facts && " · reading…"}
       </p>
+      {lossOn && <ForestHere lat={point.lat} lon={point.lon} place={where} />}
       {feelsOn && <FeelsHere lat={point.lat} lon={point.lon} place={where} />}
       {fogOn && <FogHere lat={point.lat} lon={point.lon} place={where} />}
       {airOn && <AirHere lat={point.lat} lon={point.lon} place={where} />}
