@@ -14,6 +14,8 @@ import { fetchSatellites } from "./satellites";
 import { fetchWind } from "./wind";
 import { Drawing } from "./Drawing";
 import { Globe, geometryBounds } from "./Globe";
+import { rank } from "../area/forestWatch";
+import { openWatch } from "../layers/ForestWatchList";
 
 /** Blink comparison rate. Slow enough to be comfortable, fast enough to compare. */
 const BLINK_INTERVAL_MS = 900;
@@ -88,6 +90,12 @@ export function GlobeViewer() {
         if (id?.startsWith("fog:")) {
           const c = state.cityFog?.[Number(id.slice(4))];
           if (c) state.set({ whatsHere: { lon: c.lon, lat: c.lat } });
+          return;
+        }
+        if (id?.startsWith("watch:")) {
+          const data = state.forestWatchTab === "world" ? state.forestWatch?.countries : state.forestWatch?.pakistan;
+          const r = data ? rank(data)[Number(id.slice(6))] : undefined;
+          if (r && data) openWatch(r, state.forestWatchTab, data.first, data.last);
           return;
         }
         if (id?.startsWith("river:")) {
@@ -282,6 +290,12 @@ export function GlobeViewer() {
     instance?.setFogSpots(s.fogOn ? (s.cityFog ?? []).map((c, index) => ({ ...c, index })).filter((c) => c.vis < 2000) : []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.fogOn, s.cityFog]);
+  useEffect(() => {
+    if (s.forestLossFrom !== null && s.forestWatch === null) void s.loadForestWatch();
+    const set = s.forestWatchTab === "world" ? s.forestWatch?.countries : s.forestWatch?.pakistan;
+    instance?.setForestWatch(s.forestLossFrom !== null && set ? rank(set) : [], s.forestWatchTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.forestLossFrom, s.forestWatch, s.forestWatchTab]);
   useEffect(() => {
     if (s.riversOn && s.riverWatch === null) void s.loadRiverWatch();
     instance?.setRivers(s.riversOn ? s.riverWatch ?? [] : []);

@@ -53,6 +53,7 @@ import { GDACS_HAZARD, ICON_MIN, PHI, badge, iconBasePx, iconPx, iconRes, iconWe
 import type { Hazard } from "../news/types";
 import { WATER_TILES } from "../area/waterHistory";
 import { LOSS_LAST, lossTileUrl, recolourLoss } from "../area/forestLoss";
+import { type Ranked, haShort } from "../area/forestWatch";
 import type { SatRec } from "satellite.js";
 
 const WIND_PARTICLES = 4000;
@@ -952,6 +953,26 @@ export class Globe {
   private riverEntities: Entity[] = [];
   private fogEntities: Entity[] = [];
   private feelsEntities: Entity[] = [];
+  private watchEntities: Entity[] = [];
+
+  /** Forest watch dots, larger the more tree cover was lost in the last five years; ids index the ranked list. */
+  setForestWatch(rows: Ranked[], tab: "world" | "pakistan") {
+    for (const entity of this.watchEntities) this.viewer.entities.remove(entity);
+    const top = rows[0]?.recent ?? 1;
+    this.watchEntities = rows.slice(0, tab === "world" ? 60 : 40).map((r, i) => this.viewer.entities.add({
+      id: `watch:${i}`,
+      name: `${r.name}: ${haShort(r.recent)} of tree cover lost in the last five years`,
+      position: Cartesian3.fromDegrees(r.lon, r.lat, 2000),
+      point: {
+        // Area on screen follows the loss: radius grows with its square root.
+        pixelSize: new CallbackProperty(() => (this.iconBase * (5 + 17 * Math.sqrt(r.recent / top))) / ICON_MIN, false),
+        color: Color.fromCssColorString("#e0303c").withAlpha(0.75),
+        outlineColor: Color.WHITE.withAlpha(0.8),
+        outlineWidth: 1,
+      },
+    }));
+    this.render();
+  }
 
   /** A dot per city under heat or cold stress, larger the further from comfortable. Ids index the full city list. */
   setFeelsSpots(cities: (CityFeels & { index: number })[]) {

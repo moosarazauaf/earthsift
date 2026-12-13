@@ -17,6 +17,7 @@ import { type Storm, type StormTrack, fetchStormTrack, fetchStorms } from "../ha
 import { type Alert, type Quake, fetchAlerts, fetchQuakes } from "../hazards/sources";
 import { type CityAir, fetchCityAir } from "../area/air";
 import { type RiverNow, fetchRiverWatch } from "../area/riverWatch";
+import { type ForestWatchData, fetchForestWatch } from "../area/forestWatch";
 import { type CityFog, fetchCityFog } from "../area/fog";
 import { type CityFeels, fetchCityFeels } from "../area/thermal";
 import type { District } from "../area/districts";
@@ -147,6 +148,10 @@ interface State {
   riverWatch: RiverNow[] | null;
   riversOn: boolean;
   loadRiverWatch: () => Promise<void>;
+  /** Tree cover loss by country and Pakistani district; null until loaded, shown with the loss layer. */
+  forestWatch: ForestWatchData | null;
+  forestWatchTab: "world" | "pakistan";
+  loadForestWatch: () => Promise<void>;
   /** Visibility now at major cities; null until loaded, shown while `fogOn`. */
   cityFog: CityFog[] | null;
   /** "Feels like" now at major cities; null until loaded, shown while `feelsOn`. */
@@ -408,6 +413,15 @@ export const useStore = create<State>((set, get) => {
         set({ riverWatch: await fetchRiverWatch() });
       } catch {
         set({ riverWatch: null, riversOn: false, notice: "River flow could not be loaded from the GloFAS flood model." });
+      }
+    },
+    forestWatch: null,
+    forestWatchTab: "world",
+    loadForestWatch: async () => {
+      try {
+        set({ forestWatch: await fetchForestWatch() });
+      } catch {
+        set({ notice: "The forest watch table could not be loaded." });
       }
     },
     pendingRun: null,

@@ -5,6 +5,19 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.72] - 2026-12-13
+
+### Added
+- **Forest watch.** With the tree cover loss layer on, the Layers panel ranks every country
+  (196) and every district of Pakistan (57 with loss) by tree cover lost in the last five
+  years, with the change on the five years before (for example Canada ↑ 1.7×, Indonesia
+  ↓ 34%, Swat ↑ 4.9×). Red dots on the globe grow with the loss; a row or a dot flies there
+  and gives the figures. Countries are Global Forest Watch's own totals for 2001–2024, via
+  Our World in Data (CC BY 4.0). Districts are counted by Earthsift from the same tiles as the
+  map for 2001–2025 (`frontend/scripts/make-forest-watch.py`); they run at least 8% above Global
+  Forest Watch's national figure, which is said in the app. GAUL has no districts for
+  Gilgit-Baltistan or Azad Kashmir, so those forests are not in the district table.
+
 ## [0.2.0-alpha.71] - 2026-12-12
 
 ### Added

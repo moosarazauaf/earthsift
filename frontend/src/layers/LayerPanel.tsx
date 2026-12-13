@@ -11,6 +11,7 @@ import { LEVEL_COLOUR, LEVEL_LABEL, type RiverNow } from "../area/riverWatch";
 import { FOG_COLOUR, fogLevel, visibilityText } from "../area/fog";
 import { STRESS, type CityFeels, stressOf } from "../area/thermal";
 import { LOSS_GRADIENT, LOSS_PERIODS } from "../area/forestLoss";
+import { ForestWatchList } from "./ForestWatchList";
 import { VIEW_MODES } from "../globe/viewModes";
 import { EARTH_LAYERS, earthLayer } from "../globe/earthToday";
 import { saveFigure } from "../ui/saveFigure";
@@ -252,6 +253,7 @@ export function LayerPanel() {
                 <div className="pop-legend" style={{ background: LOSS_GRADIENT }} aria-hidden="true" />
                 <div className="pop-scale"><span>2001</span><span>2013</span><span>2025</span></div>
                 <p>Where tree cover (at least 30% canopy in 2000) was lost, coloured by year, from the 30 m Landsat record (Hansen et al., University of Maryland, via Global Forest Watch). Loss includes clearing, fire, storms and harvests in plantations, so it is not all deforestation, and regrowth is not shown. Click any place for the hectares lost each year within 5 km; for a drawn area, open <strong>Analyse → Forests</strong>.</p>
+                <ForestWatchList />
               </div>
             )}
             <label className="check">
