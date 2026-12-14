@@ -10,7 +10,7 @@ those spots are read at zoom 12 (about 16 m pixels, finer than the 30 m data)
 and each lost pixel is placed in its FAO GAUL district.
 
 Writes public/data/forest-watch.json. Run from frontend/:
-    python -I scripts/make-forest-watch.py
+    python -I scripts/make-forest-watch.py [--countries-only]
 """
 import csv
 import io
@@ -28,6 +28,8 @@ HERE = pathlib.Path(__file__).resolve().parent.parent
 DISTRICTS = HERE / "public" / "data" / "districts"
 OUT = HERE / "public" / "data" / "forest-watch.json"
 OWID = "https://ourworldindata.org/grapher/tree-cover-loss.csv?v=1&csvType=full&useColumnShortNames=true"
+# The part of each country's loss whose main driver was wildfire (Sims et al. 2025 drivers map, via OWID).
+OWID_FIRE = "https://ourworldindata.org/grapher/tree-cover-loss-from-wildfires.csv?v=1&csvType=full&useColumnShortNames=true"
 TILES = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/v1.13/dynamic/{z}/{x}/{y}.png?start_year=2001&end_year=2025&tree_cover_density_threshold=30"
 FIRST, LAST = 2001, 2025
 TILE, FIND_Z, COUNT_Z = 512, 8, 12
@@ -123,6 +125,10 @@ def countries() -> tuple[list[dict], list[float]]:
             continue
         c = by.setdefault(code, {"iso3": code, "name": r["entity"], "ha": [0.0] * (2024 - FIRST + 1)})
         c["ha"][year - FIRST] = ha
+    for r in csv.DictReader(io.StringIO(get(OWID_FIRE).decode("utf-8"))):
+        year, code = int(r["year"]), r["code"]
+        if code in by and FIRST <= year <= 2024:
+            by[code].setdefault("fire", [0.0] * (2024 - FIRST + 1))[year - FIRST] = float(r["tree_cover_loss_ha__category_wildfire"] or 0)
     for code, c in by.items():
         feats = json.loads((DISTRICTS / f"{code}.json").read_text(encoding="utf-8"))["features"]
         polys = [p for f in feats for p in rings(f["geometry"])]
@@ -130,6 +136,7 @@ def countries() -> tuple[list[dict], list[float]]:
         lon, lat = centroid(polys, unwrap=e - w > 180)
         c["at"] = [round(lon, 3), round(lat, 3)]
         c["ha"] = [round(v) for v in c["ha"]]
+        c["fire"] = [round(v) for v in c.get("fire", [0.0] * len(c["ha"]))]
     return sorted(by.values(), key=lambda c: -sum(c["ha"])), [round(v) for v in world]
 
 
@@ -209,14 +216,16 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     world_rows, world = countries()
     print(f"{len(world_rows)} countries; world 2024: {world[-1]:,} ha", flush=True)
-    districts = pakistan()
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
+    # --countries-only keeps the slow district count from the last full run.
+    districts = old["pakistan"]["rows"] if old and "--countries-only" in sys.argv else pakistan()
     pk = next(c for c in world_rows if c["iso3"] == "PAK")
     print(f"Pakistan 2001-2024: GFW {sum(pk['ha']):,} ha (includes Gilgit-Baltistan and Azad Kashmir); "
           f"districts here {sum(sum(d['ha'][:24]) for d in districts):,.0f} ha", flush=True)
     OUT.write_text(json.dumps({
         "made": time.strftime("%Y-%m-%d"),
         "countries": {"first": FIRST, "last": 2024, "world": world, "rows": world_rows,
-                      "source": "Global Forest Watch (Hansen et al. / UMD), via Our World in Data, CC BY 4.0"},
+                      "source": "Global Forest Watch (Hansen et al. / UMD; wildfire share from Sims et al. 2025 drivers), via Our World in Data, CC BY 4.0"},
         "pakistan": {"first": FIRST, "last": LAST, "rows": districts,
                      "source": "Counted by Earthsift from Global Forest Watch tiles (Hansen et al. / UMD) in FAO GAUL 2024 districts"},
     }, separators=(",", ":")), encoding="utf-8")

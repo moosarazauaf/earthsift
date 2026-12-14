@@ -18,6 +18,9 @@ describe("tree cover loss tiles", () => {
     expect(px[7]).toBeLessThan(110);
     expect(px[11]).toBe(0);
     expect([...px.slice(12, 16)]).toEqual([...lossColour(2003), 255]);
+    const fixed = new Uint8ClampedArray([255, 0, 25, 255]);
+    recolourLoss(fixed, 2001, [255, 120, 0]);
+    expect([...fixed]).toEqual([255, 120, 0, 255]);
     const early = new Uint8ClampedArray([255, 0, 1, 255]);
     recolourLoss(early, 2010);
     expect(early[3]).toBe(0);

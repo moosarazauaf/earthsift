@@ -85,6 +85,8 @@ interface State {
   waterHistoryOn: boolean;
   /** Tree cover loss shown on the globe since this year (2001 to 2025), or null when off. */
   forestLossFrom: number | null;
+  /** Colour the loss by cause (fire or other) instead of by year. */
+  forestLossCause: boolean;
   /** Live Earth-observation satellites, and real-time day and night shading. */
   satellitesOn: boolean;
   windOn: boolean;
@@ -334,6 +336,7 @@ export const useStore = create<State>((set, get) => {
     earthLayer: null,
     waterHistoryOn: false,
     forestLossFrom: null,
+    forestLossCause: false,
     satellitesOn: false,
     windOn: false,
     windTime: null,

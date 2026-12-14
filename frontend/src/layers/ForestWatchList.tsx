@@ -7,7 +7,7 @@ import { type Ranked, change, haShort, rank } from "../area/forestWatch";
 export function openWatch(r: Ranked, tab: "world" | "pakistan", first: number, last: number) {
   const set = useStore.getState().set;
   void getGlobe()?.flyTo(r.lon, r.lat, tab === "world" ? 2_500_000 : 200_000, 2);
-  set({ notice: `${r.name}${r.where ? `, ${r.where}` : ""}: ${haShort(r.recent)} of tree cover lost in ${last - 4}–${last} (${change(r)} on the five years before), ${haShort(r.total)} since ${first}; worst year ${r.worstYear}.` });
+  set({ notice: `${r.name}${r.where ? `, ${r.where}` : ""}: ${haShort(r.recent)} of tree cover lost in ${last - 4}–${last} (${change(r)} on the five years before${r.fireShare !== null ? `; ${Math.round(r.fireShare * 100)}% of it mainly by fire` : ""}), ${haShort(r.total)} since ${first}; worst year ${r.worstYear}.` });
 }
 
 export function ForestWatchList() {
@@ -21,7 +21,7 @@ export function ForestWatchList() {
   const row = (r: Ranked) => (
     <li key={`${r.name}${r.where}`}>
       <button className="link" onClick={() => openWatch(r, tab, first, last)}>
-        {r.name}{r.where && tab === "pakistan" ? ` (${r.where})` : ""}: {haShort(r.recent)} <span title="Last five years against the five before">{change(r)}</span>
+        {r.name}{r.where && tab === "pakistan" ? ` (${r.where})` : ""}: {haShort(r.recent)} <span title="Last five years against the five before">{change(r)}</span>{r.fireShare !== null && <> · {Math.round(r.fireShare * 100)}% fire</>}
       </button>
     </li>
   );
@@ -39,7 +39,7 @@ export function ForestWatchList() {
       </details>
       <p>
         {tab === "world"
-          ? <>Global Forest Watch&apos;s own country totals {first}–{last} (canopy of 30% or more in 2000), via Our World in Data, CC BY 4.0. {data.countries.world && <>World loss in {last}: {haShort(data.countries.world[data.countries.world.length - 1]!)}.</>} Dots on the globe grow with the loss.</>
+          ? <>Global Forest Watch&apos;s own country totals {first}–{last} (canopy of 30% or more in 2000), via Our World in Data, CC BY 4.0; the fire share is loss whose main driver was wildfire (Sims et al. 2025). {data.countries.world && <>World loss in {last}: {haShort(data.countries.world[data.countries.world.length - 1]!)}.</>} Dots on the globe grow with the loss.</>
           : <>Counted by Earthsift from the same 30 m data as the map, {first}–{last}, in FAO GAUL districts; these counts run at least 8% above Global Forest Watch's own national figure, so compare districts with each other rather than with other sources. GAUL has no districts for Gilgit-Baltistan or Azad Kashmir, so their forests are not in this list.</>}
       </p>
     </div>

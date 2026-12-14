@@ -9,6 +9,14 @@
  * recent loss deep red.
  */
 export const LOSS_TILES = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/v1.13/dynamic";
+/**
+ * The part of that loss caused by fire (Tyukavina et al. 2022, Frontiers in Remote Sensing, updated with
+ * the loss data), served the same way: every fire pixel is also a loss pixel, with the same year.
+ */
+export const FIRE_TILES = "https://tiles.globalforestwatch.org/umd_tree_cover_loss_from_fires/v1.13/dynamic";
+/** Colours when the map shows the cause: fire orange, all other loss (clearing, logging, storms) violet. */
+export const FIRE_RGB: [number, number, number] = [255, 120, 0];
+export const OTHER_RGB: [number, number, number] = [170, 70, 230];
 export const LOSS_FIRST = 2001;
 export const LOSS_LAST = 2025;
 
@@ -32,27 +40,27 @@ export function lossColour(year: number): [number, number, number] {
 }
 export const LOSS_GRADIENT = `linear-gradient(90deg, ${STOPS.map(([s, c]) => `rgb(${c.join(",")}) ${s * 100}%`).join(", ")})`;
 
-/** Recolour one tile's pixels in place: the year sets the colour, the share of loss the opacity. */
-export function recolourLoss(px: Uint8ClampedArray, from: number = LOSS_FIRST): void {
+/** Recolour one tile's pixels in place: the year (or a fixed colour, by cause) sets the colour, the share of loss the opacity. */
+export function recolourLoss(px: Uint8ClampedArray, from: number = LOSS_FIRST, fixed?: [number, number, number]): void {
   for (let i = 0; i < px.length; i += 4) {
     const year = LOSS_FIRST - 1 + px[i + 2]!;
     // Year 0 means the year was lost to averaging when zoomed out: show it in the middle of the period.
     const shown = px[i + 2] === 0 ? Math.round((from + LOSS_LAST) / 2) : year;
     if (px[i + 3] === 0 || shown < from) { px[i + 3] = 0; continue; }
-    const [r, g, b] = lossColour(shown);
+    const [r, g, b] = fixed ?? lossColour(shown);
     // Square root, so thinly scattered loss stays visible from far out.
     px[i + 3] = Math.round(70 + 185 * Math.sqrt(px[i]! / 255));
     px[i] = r; px[i + 1] = g; px[i + 2] = b;
   }
 }
 
-export const lossTileUrl = (from: number) => `${LOSS_TILES}/{z}/{x}/{y}.png?start_year=${from}&end_year=${LOSS_LAST}&tree_cover_density_threshold=30`;
+export const lossTileUrl = (from: number, tiles = LOSS_TILES) => `${tiles}/{z}/{x}/{y}.png?start_year=${from}&end_year=${LOSS_LAST}&tree_cover_density_threshold=30`;
 
 /** Zoom 12 tiles: 512 px across about 10 km at the equator, so each pixel (~19 m) is finer than the 30 m data. */
 const COUNT_ZOOM = 12, TILE = 512;
 const EARTH_M = 40075016.686;
 
-export interface LossHere { radiusKm: number; circleHa: number; byYear: { year: number; ha: number }[]; totalHa: number }
+export interface LossHere { radiusKm: number; circleHa: number; byYear: { year: number; ha: number; fire: number }[]; totalHa: number; fireHa: number }
 
 /**
  * Add one tile's lost area to `ha` (indexed by year - 2001), counting pixels within `rPix` of the centre.
@@ -82,11 +90,12 @@ export async function fetchLossHere(lat: number, lon: number, radiusKm = 5, sign
   const pixelM = (EARTH_M * Math.cos((lat * Math.PI) / 180)) / world;
   const rPix = (radiusKm * 1000) / pixelM;
   const ha = new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
-  const url = lossTileUrl(LOSS_FIRST).replace("{z}", String(COUNT_ZOOM));
+  const fire = new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
   const tiles: [number, number][] = [];
   for (let ty = Math.floor((cy - rPix) / TILE); ty <= Math.floor((cy + rPix) / TILE); ty++)
     for (let tx = Math.floor((cx - rPix) / TILE); tx <= Math.floor((cx + rPix) / TILE); tx++) tiles.push([tx, ty]);
-  await Promise.all(tiles.map(async ([tx, ty]) => {
+  const read = async (source: string, tx: number, ty: number, into: number[]) => {
+    const url = lossTileUrl(LOSS_FIRST, source).replace("{z}", String(COUNT_ZOOM));
     const res = await fetch(url.replace("{x}", String(((tx % n) + n) % n)).replace("{y}", String(ty)), { signal });
     if (res.status === 404 || res.status === 204) return; // no loss data in this tile (sea, desert)
     if (!res.ok) throw new Error(`Tree cover loss tile: HTTP ${res.status}`);
@@ -94,10 +103,13 @@ export async function fetchLossHere(lat: number, lon: number, radiusKm = 5, sign
     const ctx = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true })!;
     ctx.drawImage(bitmap, 0, 0);
     // tx stays unwrapped here, so a circle across the antimeridian still lines up; only the request wraps.
-    countLoss(ctx.getImageData(0, 0, TILE, TILE).data, tx, ty, cx, cy, rPix, (pixelM * pixelM) / 10_000, ha);
-  }));
-  const byYear = ha.map((v, i) => ({ year: LOSS_FIRST + i, ha: v }));
-  return { radiusKm, circleHa: Math.PI * radiusKm * radiusKm * 100, byYear, totalHa: ha.reduce((a, b) => a + b, 0) };
+    countLoss(ctx.getImageData(0, 0, TILE, TILE).data, tx, ty, cx, cy, rPix, (pixelM * pixelM) / 10_000, into);
+  };
+  await Promise.all(tiles.flatMap(([tx, ty]) => [read(LOSS_TILES, tx, ty, ha), read(FIRE_TILES, tx, ty, fire)]));
+  // Fire is part of the loss; never let rounding at tile edges show more fire than loss.
+  const byYear = ha.map((v, i) => ({ year: LOSS_FIRST + i, ha: v, fire: Math.min(v, fire[i]!) }));
+  const sum = (k: "ha" | "fire") => byYear.reduce((a, y) => a + y[k], 0);
+  return { radiusKm, circleHa: Math.PI * radiusKm * radiusKm * 100, byYear, totalHa: sum("ha"), fireHa: sum("fire") };
 }
 
 /** Loss in the last five years against the five before, in words; null when there is too little to compare. */

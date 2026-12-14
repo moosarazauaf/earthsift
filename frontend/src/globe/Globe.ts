@@ -52,7 +52,7 @@ import { EARTH_LAYERS } from "./earthToday";
 import { GDACS_HAZARD, ICON_MIN, PHI, badge, iconBasePx, iconPx, iconRes, iconWeight, spreadOffsets } from "./pixelMarkers";
 import type { Hazard } from "../news/types";
 import { WATER_TILES } from "../area/waterHistory";
-import { LOSS_LAST, lossTileUrl, recolourLoss } from "../area/forestLoss";
+import { FIRE_RGB, FIRE_TILES, LOSS_LAST, LOSS_TILES, OTHER_RGB, lossTileUrl, recolourLoss } from "../area/forestLoss";
 import { type Ranked, haShort } from "../area/forestWatch";
 import type { SatRec } from "satellite.js";
 
@@ -607,17 +607,23 @@ export class Globe {
   setPopulation(on: boolean) { this.setGibs("GPW_Population_Density_2020", on, "NASA SEDAC GPWv4 via GIBS", 0.7); }
 
   private waterHistory: ImageryLayer | null = null;
-  private forestLoss: ImageryLayer | null = null;
-  private forestLossFrom: number | null = null;
+  private forestLoss: ImageryLayer[] = [];
+  private forestLossKey: string | null = null;
 
-  /** Tree cover loss since `from` (a year up to 2025), coloured by year; null hides it. */
-  setForestLoss(from: number | null) {
-    if (from === this.forestLossFrom) return;
-    if (this.forestLoss) { this.viewer.imageryLayers.remove(this.forestLoss, true); this.forestLoss = null; }
-    this.forestLossFrom = from;
+  /** Tree cover loss since `from` (a year up to 2025), coloured by year or by cause (fire drawn over other loss); null hides it. */
+  setForestLoss(from: number | null, byCause = false) {
+    const key = from === null ? null : `${from}:${byCause}`;
+    if (key === this.forestLossKey) return;
+    for (const layer of this.forestLoss) this.viewer.imageryLayers.remove(layer, true);
+    this.forestLoss = [];
+    this.forestLossKey = key;
     if (from !== null) {
-      this.forestLoss = new ImageryLayer(new LossTiles(from), {});
-      this.viewer.imageryLayers.add(this.forestLoss, this.viewer.imageryLayers.indexOf(this.labels));
+      const sources = byCause ? [new LossTiles(from, LOSS_TILES, OTHER_RGB), new LossTiles(from, FIRE_TILES, FIRE_RGB)] : [new LossTiles(from)];
+      for (const source of sources) {
+        const layer = new ImageryLayer(source, {});
+        this.viewer.imageryLayers.add(layer, this.viewer.imageryLayers.indexOf(this.labels));
+        this.forestLoss.push(layer);
+      }
     }
     this.render();
   }
@@ -1235,8 +1241,11 @@ export class Globe {
 
 /** Global Forest Watch's data tiles, recoloured in the browser (see area/forestLoss.ts). */
 class LossTiles extends UrlTemplateImageryProvider {
-  constructor(private from: number) {
-    super({ url: lossTileUrl(from), tileWidth: 512, tileHeight: 512, maximumLevel: 12, credit: `Tree cover loss ${from} to ${LOSS_LAST}: Hansen et al. / UMD / Global Forest Watch` });
+  constructor(private from: number, source = LOSS_TILES, private colour?: [number, number, number]) {
+    super({
+      url: lossTileUrl(from, source), tileWidth: 512, tileHeight: 512, maximumLevel: 12,
+      credit: source === FIRE_TILES ? "Tree cover loss from fires: Tyukavina et al. / UMD / Global Forest Watch" : `Tree cover loss ${from} to ${LOSS_LAST}: Hansen et al. / UMD / Global Forest Watch`,
+    });
   }
 
   override requestImage(x: number, y: number, level: number, request?: CesiumRequest) {
@@ -1245,7 +1254,7 @@ class LossTiles extends UrlTemplateImageryProvider {
       const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
       ctx.drawImage(image as CanvasImageSource, 0, 0);
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      recolourLoss(data.data, this.from);
+      recolourLoss(data.data, this.from, this.colour);
       ctx.putImageData(data, 0, 0);
       return canvas;
     });

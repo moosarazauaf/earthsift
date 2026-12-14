@@ -142,13 +142,14 @@ export const TOPICS: Topic[] = [
     points: [
       "Tree cover loss for every year from 2001 to 2025, anywhere on Earth, at 30 m",
       "Show all years, the last 10 or 5 years, or 2025 alone",
+      "Fire or clearing: colour the loss by cause, and see the share burned at any place and in every country",
       "Forest watch: every country, and every district of Pakistan, ranked by tree cover lost in the last five years",
       "Zoom from a whole continent to one valley on a 3D globe with satellite imagery beneath",
       "Draw an area and run ForestEye for tree cover gained and lost each year since 2017 at 10 m, and Landsat canopy loss since 1985",
       "Carbon stock of any forest in plants and soil, with its uncertainty",
     ],
     faq: [
-      ["Is all tree cover loss deforestation?", "No. Loss means a 30 m pixel that had at least 30% tree canopy in 2000 lost it in a given year. That includes permanent clearing for farms or towns, but also wildfire, storms, disease and the harvest of plantations that are later replanted. Regrowth is not shown."],
+      ["Is all tree cover loss deforestation?", "No. Loss means a 30 m pixel that had at least 30% tree canopy in 2000 lost it in a given year. That includes permanent clearing for farms or towns, but also wildfire, storms, disease and the harvest of plantations that are later replanted. Regrowth is not shown. Set Colour by to Cause to see which loss burned (orange) and which was cleared, logged or blown down (violet)."],
       ["Where is deforestation happening in Pakistan?", "Turn on the layer and zoom to the northern mountains: most of Pakistan's tree cover is in Khyber Pakhtunkhwa, Gilgit-Baltistan and Azad Kashmir, with riverine and irrigated plantations along the Indus. Losses there are small in area, so zoom in to valley level to see them."],
       ["Which countries lose the most tree cover?", "Turn on the layer: the Forest watch table ranks every country by tree cover lost in the last five years, from Global Forest Watch's own country totals, with the change on the five years before. Russia, Canada and Brazil lose the most by area, much of it in Russia and Canada to fire. A second tab ranks Pakistan's districts."],
       ["Where does the data come from?", "From the Global Forest Change dataset of Hansen and colleagues at the University of Maryland (Science, 2013), updated every year to 2025, served by Global Forest Watch. Methods changed over the years, so compare years with care."],

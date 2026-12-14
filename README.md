@@ -195,7 +195,7 @@ Layers → **Tree cover loss since 2001**: every 30 m pixel of tree cover lost f
 year (Hansen et al. / University of Maryland, via Global Forest Watch). Loss includes fire, storms and
 plantation harvests, so it is not all deforestation. Click any place for the hectares lost each year within
 5 km, with a chart, the trend and a CSV. **Forest watch** ranks every country and every Pakistani district by
-the tree cover lost in the last five years.
+the tree cover lost in the last five years. Colour the loss by **cause** to see what burned and what was cleared.
 
 ### 📤 Share what you see
 Every place card (river, fog, cold and heat, air, wind) has a **Share** button: a one-line summary and

@@ -16,6 +16,15 @@ describe("forest watch ranking", () => {
     expect(r[1]).toMatchObject({ recent: 5, before: 500, total: 505, worstYear: 2001 });
   });
 
+  it("gives the fire share of the last five years where the table has it", () => {
+    const r = rank({ first: 2001, last: 2010, source: "", rows: [
+      { name: "Burned", at: [0, 0], ha: [0, 0, 0, 0, 0, 10, 10, 10, 10, 10], fire: [0, 0, 0, 0, 0, 8, 8, 8, 8, 8] },
+      { name: "No fire data", at: [0, 0], ha: [0, 0, 0, 0, 0, 1, 1, 1, 1, 1] },
+    ] });
+    expect(r[0]!.fireShare).toBeCloseTo(0.8);
+    expect(r[1]!.fireShare).toBeNull();
+  });
+
   it("describes the change on the five years before", () => {
     expect(change({ recent: 30, before: 10 })).toBe("↑ 3.0×");
     expect(change({ recent: 6, before: 10 })).toBe("↓ 40%");

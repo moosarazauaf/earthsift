@@ -5,6 +5,20 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.73] - 2026-12-14
+
+### Added
+- **Fire or clearing?** Tree cover loss can now be coloured by cause (Layers → Tree cover
+  loss → Colour by → Cause): fire in orange, all other loss (clearing, logging, storms) in
+  violet, from the University of Maryland's loss-from-fires map (Tyukavina et al. 2022), the
+  same 30 m pixels and years as the loss.
+- The 5 km forest card gives the share burned in words ("100% from fire: mostly burned" in
+  the 2023 Quebec fires, "2% from fire: almost all cleared…" at Ariquemes, Brazil), draws the
+  burned part of each year's bar in orange, and adds the burned hectares to its CSV.
+- The Forest watch country table shows each country's fire share of the last five years
+  (Russia 78%, Canada 79%, Brazil 27%, Indonesia 5%), from the wildfire driver of Sims et
+  al. 2025 via Our World in Data; `make-forest-watch.py --countries-only` refreshes it.
+
 ## [0.2.0-alpha.72] - 2026-12-13
 
 ### Added

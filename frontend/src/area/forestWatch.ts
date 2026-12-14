@@ -4,7 +4,7 @@
  * Earthsift from the same tiles as the map layer, 2001-2025). Built by
  * scripts/make-forest-watch.py into public/data/forest-watch.json.
  */
-export interface WatchRow { name: string; admin1?: string; iso3?: string; at: [number, number]; ha: number[] }
+export interface WatchRow { name: string; admin1?: string; iso3?: string; at: [number, number]; ha: number[]; fire?: number[] }
 interface WatchSet { first: number; last: number; rows: WatchRow[]; source: string; world?: number[] }
 export interface ForestWatchData { made: string; countries: WatchSet; pakistan: WatchSet }
 
@@ -18,6 +18,8 @@ export interface Ranked {
   before: number;
   total: number;
   worstYear: number;
+  /** Share of the last five years' loss from fire, 0 to 1; null where the table has no fire figures. */
+  fireShare: number | null;
 }
 
 export async function fetchForestWatch(): Promise<ForestWatchData> {
@@ -42,6 +44,7 @@ export function rank(set: WatchSet): Ranked[] {
         before: sum(r.ha, n - 10, n - 5),
         total: sum(r.ha, 0, n),
         worstYear: set.first + worst,
+        fireShare: r.fire && sum(r.ha, n - 5, n) >= 1 ? Math.min(1, sum(r.fire, n - 5, n) / sum(r.ha, n - 5, n)) : null,
       };
     })
     .filter((r) => r.total >= 1)
