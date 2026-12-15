@@ -120,6 +120,7 @@ export function lossTrend(byYear: { year: number; ha: number }[]): string | null
   if (total < 1) return null;
   if (recent + before < 0.1 * total) return "mostly in the past: little since 2016";
   if (before < 0.5) return recent > 0.5 * total ? "nearly all of it in the last five years" : "back again in 2021–2025 after a quiet 2016–2020";
+  if (recent < 0.05 * before) return "stopped lately: almost none in 2021–2025";
   const ratio = recent / before;
   if (ratio > 1.25) return `faster lately: ${ratio.toFixed(1)} times as much in 2021–2025 as in 2016–2020`;
   if (ratio < 0.8) return `slower lately: ${Math.round((1 - ratio) * 100)}% less in 2021–2025 than in 2016–2020`;

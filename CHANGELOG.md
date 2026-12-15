@@ -5,6 +5,22 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.74] - 2026-12-15
+
+### Added
+- **Tree cover in 2000.** The 5 km forest card now reads how much tree cover (canopy of 30%
+  or more) stood around the point in 2000, straight from the University of Maryland's
+  Global Forest Change files, and says what share of it was lost: 38% of 2,501 ha at
+  Ariquemes, Brazil; under 1% of 7,733 ha in untouched Amazon forest. Where nothing was
+  lost it now tells apart forest still standing from places with no trees to lose ("There
+  was almost no tree cover here in 2000", in the Thar desert). The CSV records it too.
+  Thirty evenly spaced rows are read instead of the whole window (about 5 requests, not 97;
+  the share matched a full read within 0.1 percentage points).
+
+### Fixed
+- The trend line said "slower lately: 100% less" where loss had stopped; it now says
+  "stopped lately: almost none in 2021–2025".
+
 ## [0.2.0-alpha.73] - 2026-12-14
 
 ### Added

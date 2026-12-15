@@ -1,0 +1,74 @@
+/**
+ * Tree cover in 2000 around a point: the share of a circle with at least 30%
+ * canopy, the same threshold the loss layer counts from (Hansen et al. 2013,
+ * Global Forest Change v1.13, treecover2000, 30 m, read straight from the
+ * University of Maryland's files on Google Cloud).
+ *
+ * The files are 10° squares stored one 40,000-pixel row per strip, so a
+ * whole 10 km window would cost about 4 MB. Instead 30 evenly spaced rows
+ * across the circle are read in parallel (about 0.4 MB, 4 to 6 s); against
+ * every row the share differed by 0.1 percentage points at Ariquemes, Brazil.
+ */
+import { type GeoTIFFImage, fromUrl } from "geotiff";
+
+const BASE = "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_treecover2000_";
+const RES = 0.00025;
+const ROWS = 30;
+const KM_PER_DEG = 111.32;
+export const CANOPY_MIN = 30;
+
+/** The 10° file holding a point, named by its north-west corner: "00N_070W" holds 0° to 10° S, 70° to 60° W. */
+export function hansenTile(lat: number, lon: number): string {
+  const n = Math.floor(lat / 10) * 10 + 10, w = Math.floor(lon / 10) * 10;
+  return `${String(Math.abs(n)).padStart(2, "0")}${n >= 0 ? "N" : "S"}_${String(Math.abs(w)).padStart(3, "0")}${w >= 0 ? "E" : "W"}`;
+}
+
+export interface RowPiece { tile: string; lat: number; west: number; east: number }
+
+/** The sampled rows across a circle, each cut where it crosses from one 10° file into the next. */
+export function circleRows(lat: number, lon: number, radiusKm: number, rows = ROWS): RowPiece[] {
+  const out: RowPiece[] = [];
+  for (let k = 0; k < rows; k++) {
+    const dy = -radiusKm + (2 * radiusKm * (k + 0.5)) / rows;
+    const rowLat = lat + dy / KM_PER_DEG;
+    const half = Math.sqrt(radiusKm * radiusKm - dy * dy) / (KM_PER_DEG * Math.cos((rowLat * Math.PI) / 180));
+    let west = lon - half;
+    const east = lon + half;
+    while (west < east) {
+      const edge = Math.min(east, Math.floor(west / 10) * 10 + 10);
+      out.push({ tile: hansenTile(rowLat, west), lat: rowLat, west, east: edge });
+      west = edge;
+    }
+  }
+  return out;
+}
+
+const files = new Map<string, Promise<GeoTIFFImage>>();
+function image(tile: string): Promise<GeoTIFFImage> {
+  let hit = files.get(tile);
+  if (!hit) {
+    // Every 10° square from 80° N to 60° S has a file, so a failure is a network error: forget it and let the card say so.
+    // Small blocks: geotiff then merges the 30 rows' reads into a handful of requests (about 5, against 97 by default).
+    hit = fromUrl(`${BASE}${tile}.tif`, { blockSize: 16_384 } as unknown as Parameters<typeof fromUrl>[1]).then((t) => t.getImage());
+    hit.catch(() => files.delete(tile));
+    files.set(tile, hit);
+  }
+  return hit;
+}
+
+/** Share of the circle (0 to 1) with at least 30% tree canopy in 2000. */
+export async function fetchTreeCover2000(lat: number, lon: number, radiusKm = 5, signal?: AbortSignal): Promise<number> {
+  const counts = await Promise.all(circleRows(lat, lon, radiusKm).map(async (p): Promise<[number, number]> => {
+    const img = await image(p.tile);
+    signal?.throwIfAborted();
+    const c0 = Math.floor((p.west - Math.floor(p.west / 10) * 10) / RES);
+    const c1 = Math.max(c0 + 1, Math.min(40_000, Math.ceil((p.east - Math.floor(p.west / 10) * 10) / RES)));
+    const row = Math.min(39_999, Math.floor((Math.floor(p.lat / 10) * 10 + 10 - p.lat) / RES));
+    const [data] = (await img.readRasters({ window: [c0, row, c1, row + 1], signal })) as unknown as ArrayLike<number>[];
+    let trees = 0;
+    for (let i = 0; i < data!.length; i++) if (data![i]! >= CANOPY_MIN) trees++;
+    return [data!.length, trees];
+  }));
+  const [all, trees] = counts.reduce<[number, number]>(([a, t], [x, y]) => [a + x, t + y], [0, 0]);
+  return all ? trees / all : 0;
+}

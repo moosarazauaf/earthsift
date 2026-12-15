@@ -51,6 +51,7 @@ describe("tree cover loss around a point", () => {
     expect(lossTrend(years(30, 10))).toMatch(/^faster lately: 3\.0 times/);
     expect(lossTrend(years(5, 10))).toMatch(/^slower lately: 50% less/);
     expect(lossTrend(years(10, 10))).toMatch(/^about as fast/);
+    expect(lossTrend(years(0.2, 10))).toBe("stopped lately: almost none in 2021–2025");
     expect(lossTrend(years(0, 0))).toBeNull();
     const old = (recent: number) => Array.from({ length: 25 }, (_, i) => ({ year: 2001 + i, ha: i < 10 ? 10 : 2001 + i >= 2021 ? recent : 0 }));
     expect(lossTrend(old(0.5))).toBe("mostly in the past: little since 2016");
