@@ -146,6 +146,7 @@ export const TOPICS: Topic[] = [
       "Forest watch: every country, and every district of Pakistan, ranked by tree cover lost in the last five years",
       "Zoom from a whole continent to one valley on a 3D globe with satellite imagery beneath",
       "Draw an area and run ForestEye for tree cover gained and lost each year since 2017 at 10 m, and Landsat canopy loss since 1985",
+      "Tree biomass and its carbon around any point, every year since 2005, from ESA's radar maps with their uncertainty",
       "Carbon stock of any forest in plants and soil, with its uncertainty",
     ],
     faq: [

@@ -14,6 +14,7 @@ import { RiverHere } from "./RiverHere";
 import { FogHere } from "./FogHere";
 import { FeelsHere } from "./FeelsHere";
 import { ForestHere } from "./ForestHere";
+import { BiomassHere } from "./BiomassHere";
 
 export function WhatsHere() {
   const point = useStore((s) => s.whatsHere);
@@ -51,6 +52,7 @@ export function WhatsHere() {
         {!facts && " · reading…"}
       </p>
       {lossOn && <ForestHere lat={point.lat} lon={point.lon} place={where} />}
+      {lossOn && <BiomassHere lat={point.lat} lon={point.lon} place={where} />}
       {feelsOn && <FeelsHere lat={point.lat} lon={point.lon} place={where} />}
       {fogOn && <FogHere lat={point.lat} lon={point.lon} place={where} />}
       {airOn && <AirHere lat={point.lat} lon={point.lon} place={where} />}

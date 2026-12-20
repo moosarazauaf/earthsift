@@ -5,6 +5,17 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.75] - 2026-12-20
+
+### Added
+- **Biomass and carbon over time.** A button under the 5 km forest card reads the living
+  wood around the point for 18 years (2005 to 2012 and 2015 to 2024) from ESA's Climate
+  Change Initiative biomass maps, version 7, with a chart, the uncertainty band, the CO2
+  held above ground and a CSV. The change since 2005 is judged by the map producers' own
+  rule, so it says "too small to tell" unless it stands out from the uncertainty: a clear
+  loss in the Harz, Germany (218 to 117 t/ha), too small to tell at Ariquemes, Brazil
+  (50 to 45 t/ha). Nothing is downloaded until the button is pressed (up to about 10 MB).
+
 ## [0.2.0-alpha.74] - 2026-12-15
 
 ### Added
