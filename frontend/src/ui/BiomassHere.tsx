@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { downloadText } from "../analysis/download";
 import { BIOMASS_YEARS, type BiomassHere as Biomass, CARBON_FRACTION, type BiomassVerdict, biomassChange, fetchBiomassHere } from "../area/biomass";
 import { CO2_PER_C } from "../engine/carbon";
+import { ShareCard } from "./share";
 
 const W = 300, H = 72, FIRST = BIOMASS_YEARS[0]!, LAST = BIOMASS_YEARS.at(-1)!;
 const tonnes = (t: number) => t >= 1e6 ? `${(t / 1e6).toFixed(1)} million t` : t >= 1000 ? `${Math.round(t / 1000).toLocaleString("en")},000 t` : `${Math.round(t)} t`;
@@ -68,6 +69,9 @@ export function BiomassHere({ lat, lon, place }: { lat: number; lon: number; pla
         <figcaption className="muted">Tonnes of wood a hectare, {FIRST} (left) to {LAST} (right), scale from 0 to {Math.round(top)}. The shaded band is the uncertainty; the gap is 2013 and 2014.</figcaption>
       </figure>
       <p className="muted">ESA Climate Change Initiative biomass maps, v7, at 1 km. Radar sees large losses and slow trends; small clearings are averaged away, so use the loss count above for those. Satellites changed between 2012 and 2015, so a step there may not be real.</p>
+      {/* The link opens the forest card at this point; the biomass stays one press away, as it downloads up to 10 MB. */}
+      <ShareCard card="forest" lat={lat} lon={lon} title={`Tree biomass near ${place}`}
+        text={`${place}: trees held ${Math.round(b.mean)} ± ${Math.round(b.sd)} t of wood a hectare in ${LAST}, about ${tonnes(co2(b.mean))} of CO2 within ${data.radiusKm} km; ${FIRST} to ${LAST}: ${Math.round(a.mean)} to ${Math.round(b.mean)} t/ha, ${VERDICT[biomassChange(a, b)]}`} />
       <button onClick={() => downloadText(`earthsift-biomass-${lat.toFixed(2)}_${lon.toFixed(2)}.csv`, "text/csv", csv())}>Download biomass by year (CSV)</button>
     </div>
   );

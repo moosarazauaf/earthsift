@@ -5,6 +5,13 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.76] - 2026-12-22
+
+### Added
+- A Share button in the biomass section of the forest card. It sends the biomass, the CO2
+  and the verdict on the change since 2005, with a link that opens the forest card at the
+  same point.
+
 ## [0.2.0-alpha.75] - 2026-12-20
 
 ### Added
