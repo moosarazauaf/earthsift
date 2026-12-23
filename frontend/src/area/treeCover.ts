@@ -23,6 +23,9 @@ export function hansenTile(lat: number, lon: number): string {
   return `${String(Math.abs(n)).padStart(2, "0")}${n >= 0 ? "N" : "S"}_${String(Math.abs(w)).padStart(3, "0")}${w >= 0 ? "E" : "W"}`;
 }
 
+/** The files cover 80° N to 60° S; beyond that there are no trees, and no file to ask. */
+export const coveredLat = (lat: number) => lat < 80 && lat >= -60;
+
 export interface RowPiece { tile: string; lat: number; west: number; east: number }
 
 /** The sampled rows across a circle, each cut where it crosses from one 10° file into the next. */
@@ -59,10 +62,11 @@ function image(tile: string): Promise<GeoTIFFImage> {
 /** Share of the circle (0 to 1) with at least 30% tree canopy in 2000. */
 export async function fetchTreeCover2000(lat: number, lon: number, radiusKm = 5, signal?: AbortSignal): Promise<number> {
   const counts = await Promise.all(circleRows(lat, lon, radiusKm).map(async (p): Promise<[number, number]> => {
-    const img = await image(p.tile);
-    signal?.throwIfAborted();
     const c0 = Math.floor((p.west - Math.floor(p.west / 10) * 10) / RES);
     const c1 = Math.max(c0 + 1, Math.min(40_000, Math.ceil((p.east - Math.floor(p.west / 10) * 10) / RES)));
+    if (!coveredLat(p.lat)) return [c1 - c0, 0];
+    const img = await image(p.tile);
+    signal?.throwIfAborted();
     const row = Math.min(39_999, Math.floor((Math.floor(p.lat / 10) * 10 + 10 - p.lat) / RES));
     const [data] = (await img.readRasters({ window: [c0, row, c1, row + 1], signal })) as unknown as ArrayLike<number>[];
     let trees = 0;

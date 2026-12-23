@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { circleRows, hansenTile } from "./treeCover";
+import { circleRows, coveredLat, fetchTreeCover2000, hansenTile } from "./treeCover";
 
 describe("tree cover 2000 files", () => {
   it("names the 10° file by its north-west corner", () => {
@@ -8,6 +8,13 @@ describe("tree cover 2000 files", () => {
     expect(hansenTile(-12, -62)).toBe("10S_070W");
     expect(hansenTile(35.24, 72.46)).toBe("40N_070E");
     expect(hansenTile(51.5, -77)).toBe("60N_080W");
+  });
+
+  it("answers no trees outside the files' 80° N to 60° S without a request", async () => {
+    expect([coveredLat(79.99), coveredLat(80), coveredLat(-60), coveredLat(-60.01)]).toEqual([true, false, true, false]);
+    // Svalbard's north tip and Antarctica: any request would fail, so a quick 0 proves none was made.
+    expect(await fetchTreeCover2000(80.5, 20)).toBe(0);
+    expect(await fetchTreeCover2000(-75, 0)).toBe(0);
   });
 
   it("samples rows across the circle and cuts them at file edges", () => {

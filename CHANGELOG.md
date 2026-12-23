@@ -5,6 +5,13 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.77] - 2026-12-23
+
+### Fixed
+- North of 80° N and south of 60° S, beyond the tree cover maps of 2000, the forest card
+  said the data could not be read. It now says there was almost no tree cover there,
+  without asking for files that do not exist.
+
 ## [0.2.0-alpha.76] - 2026-12-22
 
 ### Added
