@@ -5,6 +5,10 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.78] - 2026-12-24
+
+- The district card, shown when you search a place, can now read the tree biomass of the whole district each year since 2005 from ESA's biomass maps: the mean in tonnes a hectare with its uncertainty, the CO2 held above ground, whether it changed beyond the uncertainty, a chart and a CSV. A typical district reads 1 to 2 MB; districts larger than about 400 by 400 km are not read whole.
+
 ## [0.2.0-alpha.77] - 2026-12-23
 
 ### Fixed

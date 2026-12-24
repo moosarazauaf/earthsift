@@ -1,6 +1,7 @@
-/** The district of the place picked in search: its name, and analysing or downloading its outline. */
+/** The district of the place picked in search: its name, its tree biomass, and analysing or downloading its outline. */
 import { downloadText } from "../analysis/download";
 import { useStore } from "../app/store";
+import { BiomassHere } from "./BiomassHere";
 
 export function DistrictCard() {
   const district = useStore((s) => s.district);
@@ -8,6 +9,7 @@ export function DistrictCard() {
   const setAoi = useStore((s) => s.setAoi);
   if (!district) return null;
   const label = `${district.name}, ${district.admin1}`;
+  const first = (district.geometry.type === "Polygon" ? district.geometry.coordinates : district.geometry.coordinates[0]!)[0]![0]!;
 
   function download() {
     const feature = {
@@ -31,6 +33,8 @@ export function DistrictCard() {
         }}>Analyse this district</button>
         <button onClick={download}>Download outline (GeoJSON)</button>
       </div>
+      {/* The point is only a key here: with an area, the mean inside the outline is read. */}
+      <BiomassHere lat={first[1]!} lon={first[0]!} place={`${district.name} district`} area={district.geometry} />
       <p className="muted">Boundary from FAO GAUL 2024 (CC BY 4.0), simplified to about 500 m. Not an official depiction of borders.</p>
     </section>
   );
