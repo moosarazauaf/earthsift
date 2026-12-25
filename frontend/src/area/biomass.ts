@@ -48,14 +48,40 @@ function image(kind: "AGB" | "AGB_SD"): Promise<GeoTIFFImage> {
   return hit;
 }
 
+/**
+ * Whether the 2005 map has no data here. It has a hole over southern Pakistan
+ * filled with zeros: there every pixel wooded in 2006 and 2007 is 0 in 2005,
+ * against 5% or less in the districts outside it.
+ */
+export function firstYearMissing(first: ArrayLike<number>, second: ArrayLike<number>, third: ArrayLike<number>, inside: number[]): boolean {
+  const wooded = inside.filter((i) => second[i]! > 0 && third[i]! > 0);
+  return wooded.filter((i) => first[i] === 0).length > wooded.length / 2;
+}
+
+/**
+ * The largest rise from one year to the next, if over 30%: faster than trees
+ * grow over an area this size. Of Pakistan's wooded districts the hill forests
+ * stay under 30%, while irrigated and desert ones jump by 40% to tenfold.
+ */
+export function biomassJump(years: BiomassYear[]): { year: number; pct: number } | null {
+  let top: { year: number; pct: number } | null = null;
+  years.forEach((b, i) => {
+    const a = years[i - 1];
+    if (!a || b.year - a.year !== 1 || b.mean - a.mean <= 1 || b.mean <= a.mean * 1.3) return;
+    const pct = a.mean > 0 ? Math.round((b.mean / a.mean - 1) * 100) : Infinity;
+    if (!top || pct > top.pct) top = { year: b.year, pct };
+  });
+  return top;
+}
+
 async function readYears(window: CircleWindow["window"], inside: number[], signal?: AbortSignal): Promise<BiomassYear[]> {
   const means = async (kind: "AGB" | "AGB_SD") => {
     const bands = (await (await image(kind)).readRasters({ window, signal })) as unknown as ArrayLike<number>[];
-    return BIOMASS_YEARS.map((_, b) => inside.reduce((sum, i) => sum + bands[b]![i]!, 0) / inside.length);
+    return { mean: BIOMASS_YEARS.map((_, b) => inside.reduce((sum, i) => sum + bands[b]![i]!, 0) / inside.length), hole: firstYearMissing(bands[0]!, bands[1]!, bands[2]!, inside) };
   };
   // Pixel uncertainties are averaged as if all errors leaned the same way: the cautious reading.
-  const [mean, sd] = await Promise.all([means("AGB"), means("AGB_SD")]);
-  return BIOMASS_YEARS.map((year, i) => ({ year, mean: mean[i]!, sd: sd[i]! }));
+  const [agb, sd] = await Promise.all([means("AGB"), means("AGB_SD")]);
+  return BIOMASS_YEARS.map((year, i) => ({ year, mean: agb.mean[i]!, sd: sd.mean[i]! })).slice(agb.hole ? 1 : 0);
 }
 
 export async function fetchBiomassHere(lat: number, lon: number, radiusKm = 5, signal?: AbortSignal): Promise<BiomassHere> {

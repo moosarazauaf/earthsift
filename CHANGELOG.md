@@ -5,6 +5,11 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.79] - 2026-12-25
+
+- Fixed: ESA's 2005 biomass map has a hole over southern Pakistan, filled with zeros, and the biomass card read it as bare ground, so districts such as Rahim Yar Khan showed a clear gain in trees that did not happen. The hole is now recognised and 2005 left out there.
+- The biomass card no longer calls a change a gain or a loss where the maps rise by more than 30% in a single year, faster than trees grow over such an area. It says so and that crops, wet soil or sand may be read as wood.
+
 ## [0.2.0-alpha.78] - 2026-12-24
 
 - The district card, shown when you search a place, can now read the tree biomass of the whole district each year since 2005 from ESA's biomass maps: the mean in tonnes a hectare with its uncertainty, the CO2 held above ground, whether it changed beyond the uncertainty, a chart and a CSV. A typical district reads 1 to 2 MB; districts larger than about 400 by 400 km are not read whole.

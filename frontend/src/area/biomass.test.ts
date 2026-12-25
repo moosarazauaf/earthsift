@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BIOMASS_YEARS, MAX_AREA_PIXELS, areaWindow, biomassChange, circleWindow } from "./biomass";
+import { BIOMASS_YEARS, MAX_AREA_PIXELS, areaWindow, biomassChange, biomassJump, circleWindow, firstYearMissing } from "./biomass";
 
 const y = (mean: number, sd: number) => ({ year: 2005, mean, sd });
 
@@ -25,6 +25,22 @@ describe("biomass here", () => {
       expect(Math.max(...inside)).toBeLessThan((c1 - c0) * (r1 - r0));
     }
     expect(circleWindow(0, 179.99, 5).window[2]).toBe(36_000);
+  });
+
+  it("spots the hole in the 2005 map, but not a real absence of trees", () => {
+    const inside = [0, 1, 2, 3];
+    expect(firstYearMissing([0, 0, 0, 0], [6, 5, 0, 8], [6, 7, 0, 5], inside)).toBe(true); // Rahim Yar Khan
+    expect(firstYearMissing([14, 0, 0, 9], [14, 0, 2, 9], [14, 0, 3, 9], inside)).toBe(false); // Swat: snow and one new pixel
+    expect(firstYearMissing([0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], inside)).toBe(false); // bare desert
+  });
+
+  it("flags rises faster than trees grow, on values read from the maps", () => {
+    const run = (from: number, means: number[]) => means.map((mean, i) => ({ year: from + i, mean, sd: 1 }));
+    expect(biomassJump(run(2009, [2.2, 1.1, 11.5, 4.8]))).toEqual({ year: 2011, pct: 945 }); // Tharparkar
+    expect(biomassJump(run(2015, [14.5, 15.6, 16.5, 16.7]))).toBeNull(); // Swat
+    expect(biomassJump(run(2017, [218, 160, 117]))).toBeNull(); // dieback falls fast, and is real
+    expect(biomassJump([...run(2012, [7]), ...run(2015, [12])])).toBeNull(); // the change of satellites
+    expect(biomassJump(run(2020, [0, 6]))).toEqual({ year: 2021, pct: Infinity });
   });
 
   it("takes the 1 km pixels inside a district and sums their area", () => {
