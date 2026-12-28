@@ -58,15 +58,15 @@ export function BiomassHere({ lat, lon, place, area }: { lat: number; lon: numbe
     "# No maps for 2013 and 2014; different satellites before and after. Uncertainty: mean pixel standard deviation",
     ...(a.year > FIRST ? [`# The ${FIRST} map has no data here`] : []),
     ...(jump ? [`# Caution: ${change}`] : []),
-    `# CO2 equivalent = biomass x ${CARBON_FRACTION} (IPCC 2006) x 44/12, above ground only`,
-    "year,biomass_t_per_ha,uncertainty_t_per_ha,co2e_t",
-    ...data.years.map((y) => `${y.year},${y.mean.toFixed(1)},${y.sd.toFixed(1)},${co2(y.mean).toFixed(0)}`),
+    ...(jump ? [] : [`# CO2 equivalent = biomass x ${CARBON_FRACTION} (IPCC 2006) x 44/12, above ground only`]),
+    `year,biomass_t_per_ha,uncertainty_t_per_ha${jump ? "" : ",co2e_t"}`,
+    ...data.years.map((y) => `${y.year},${y.mean.toFixed(1)},${y.sd.toFixed(1)}${jump ? "" : `,${co2(y.mean).toFixed(0)}`}`),
   ].join("\n") + "\n";
   return (
     <div className="air-here">
       <p>
         <strong>{jump ? "The maps show" : `Trees ${data.radiusKm ? "here" : "in this district"} held`} {Math.round(b.mean)} ± {Math.round(b.sd)} tonnes of wood a hectare in {LAST}</strong>
-        <br /><span className="muted">About {tonnes(co2(b.mean))} of CO₂ {where}, above ground</span>
+        <br /><span className="muted">{jump ? "Too unreliable here to add up the CO₂" : `About ${tonnes(co2(b.mean))} of CO₂ ${where}, above ground`}</span>
       </p>
       <p className="air-advice">
         {a.year} to {LAST}: {Math.round(a.mean)} to {Math.round(b.mean)} t/ha{pct !== null && pct !== 0 && ` (${pct > 0 ? "+" : "−"}${Math.abs(pct)}%)`}, {change}.
@@ -85,7 +85,7 @@ export function BiomassHere({ lat, lon, place, area }: { lat: number; lon: numbe
       <p className="muted">ESA Climate Change Initiative biomass maps, v7, at 1 km. Radar sees large losses and slow trends; small clearings are averaged away, {data.radiusKm ? "so use the loss count above for those" : "so click a place for the loss count there"}. Satellites changed between 2012 and 2015, so a step there may not be real.</p>
       {/* The link opens the forest card at this point; the biomass stays one press away, as it downloads up to 10 MB. */}
       {data.radiusKm && <ShareCard card="forest" lat={lat} lon={lon} title={`Tree biomass near ${place}`}
-        text={`${place}: ${jump ? "the maps show" : "trees held"} ${Math.round(b.mean)} ± ${Math.round(b.sd)} t of wood a hectare in ${LAST}, about ${tonnes(co2(b.mean))} of CO2 ${where}; ${a.year} to ${LAST}: ${Math.round(a.mean)} to ${Math.round(b.mean)} t/ha, ${change}`} />}
+        text={`${place}: ${jump ? "the maps show" : "trees held"} ${Math.round(b.mean)} ± ${Math.round(b.sd)} t of wood a hectare in ${LAST}${jump ? "" : `, about ${tonnes(co2(b.mean))} of CO2 ${where}`}; ${a.year} to ${LAST}: ${Math.round(a.mean)} to ${Math.round(b.mean)} t/ha, ${change}`} />}
       <button onClick={() => downloadText(`earthsift-biomass-${data.radiusKm ? `${lat.toFixed(2)}_${lon.toFixed(2)}` : place.replace(/[^\w-]+/g, "_")}.csv`, "text/csv", csv())}>Download biomass by year (CSV)</button>
     </div>
   );

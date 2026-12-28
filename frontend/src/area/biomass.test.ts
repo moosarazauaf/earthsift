@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BIOMASS_YEARS, MAX_AREA_PIXELS, areaWindow, biomassChange, biomassJump, circleWindow, firstYearMissing } from "./biomass";
+import ranked from "./pakistan-forests.json";
 
 const y = (mean: number, sd: number) => ({ year: 2005, mean, sd });
 
@@ -41,6 +42,13 @@ describe("biomass here", () => {
     expect(biomassJump(run(2017, [218, 160, 117]))).toBeNull(); // dieback falls fast, and is real
     expect(biomassJump([...run(2012, [7]), ...run(2015, [12])])).toBeNull(); // the change of satellites
     expect(biomassJump(run(2020, [0, 6]))).toEqual({ year: 2021, pct: Infinity });
+  });
+
+  it("ranks only districts whose maps are steady, most wood first", () => {
+    const names = ranked.map((d) => d.name);
+    expect(names).toContain("Swat");
+    for (const noisy of ["Rahim Yar Khan", "Tharparkar", "Badin", "Kohat"]) expect(names).not.toContain(noisy);
+    expect(ranked.every((d, i) => d.sd > 0 && (i === 0 || d.mean <= ranked[i - 1]!.mean))).toBe(true);
   });
 
   it("takes the 1 km pixels inside a district and sums their area", () => {

@@ -2,6 +2,7 @@
 import { downloadText } from "../analysis/download";
 import { useStore } from "../app/store";
 import { BiomassHere } from "./BiomassHere";
+import { ForestRank } from "./ForestRank";
 
 export function DistrictCard() {
   const district = useStore((s) => s.district);
@@ -35,6 +36,7 @@ export function DistrictCard() {
       </div>
       {/* The point is only a key here: with an area, the mean inside the outline is read. */}
       <BiomassHere lat={first[1]!} lon={first[0]!} place={`${district.name} district`} area={district.geometry} />
+      {district.iso3 === "PAK" && <ForestRank code={district.code} name={district.name} />}
       <p className="muted">Boundary from FAO GAUL 2024 (CC BY 4.0), simplified to about 500 m. Not an official depiction of borders.</p>
     </section>
   );

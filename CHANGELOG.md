@@ -5,6 +5,12 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.80] - 2026-12-28
+
+- The district card of a place in Pakistan now has a list, closed until opened, of the country's forest districts ranked by wood per hectare in 2024, each with its uncertainty, and shows where the district stands. Only districts where ESA's biomass maps are steady are ranked, which leaves out the irrigated and desert south. Azad Kashmir and Gilgit-Baltistan are missing, as the boundary file does not divide them.
+- Where the biomass maps are flagged as unreliable, the card, the share text and the CSV no longer give a CO2 total.
+- The district card scrolls when its contents are taller than the screen, as they were on a phone with the biomass open.
+
 ## [0.2.0-alpha.79] - 2026-12-25
 
 - Fixed: ESA's 2005 biomass map has a hole over southern Pakistan, filled with zeros, and the biomass card read it as bare ground, so districts such as Rahim Yar Khan showed a clear gain in trees that did not happen. The hole is now recognised and 2005 left out there.

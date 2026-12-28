@@ -510,7 +510,11 @@ a.story-row { display: grid; gap: 3px; padding: 6px 8px; border: 1px solid var(-
   width: min(460px, calc(100% - 32px)); display: grid; gap: 6px; padding: 12px 14px;
   background: var(--panel); border: 1px solid #f5b83d; border-radius: 6px;
 }
+.district-card { max-height: calc(100vh - var(--top) - var(--bottom) - 34px); overflow-y: auto; }
 .district-card p { margin: 0; }
+.forest-rank ol { max-height: 180px; overflow-y: auto; margin: 6px 0; padding-left: 32px; }
+.forest-rank li span { float: right; padding-right: 8px; }
+.forest-rank li[aria-current] { font-weight: 700; color: var(--cyan); }
 
 /* ---- population legend (GIBS GPWv4 colour map) --------------------------------- */
 .pop-legend { height: 8px; border-radius: 2px; background: linear-gradient(90deg, rgb(255,242,209), rgb(252,147,63) 33.3%, rgb(240,59,32) 66.7%, rgb(189,0,38)); }
