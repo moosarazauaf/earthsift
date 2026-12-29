@@ -5,6 +5,11 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.81] - 2026-12-29
+
+- The district card can now count the tree cover lost in the whole district each year from 2001 to 2025, anywhere in the world: the total, the share that burned, the worst year, whether loss is speeding up, a chart and a CSV. It reads the same Global Forest Watch tiles as the map layer, one zoom level coarser than the 5 km count; totals agreed within 0.4% in Swat, Pakistan, and Ariquemes, Brazil. Very large districts are not counted whole.
+- Fixed: the satellite year layer showed holes when zoomed out, because the imagery provider now refuses Landsat tiles below zoom level 8 and Sentinel-2 tiles below 9. The layer starts at those levels, and the basemap shows through before them.
+
 ## [0.2.0-alpha.80] - 2026-12-28
 
 - The district card of a place in Pakistan now has a list, closed until opened, of the country's forest districts ranked by wood per hectare in 2024, each with its uncertainty, and shows where the district stands. Only districts where ESA's biomass maps are steady are ranked, which leaves out the irrigated and desert south. Azad Kashmir and Gilgit-Baltistan are missing, as the boundary file does not divide them.

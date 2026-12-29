@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LOSS_LAST, countLoss, lossColour, lossTileUrl, lossTrend, recolourLoss } from "./forestLoss";
+import { LOSS_LAST, areaTiles, countLoss, countMasked, lossColour, lossTileUrl, lossTrend, recolourLoss, rowHa } from "./forestLoss";
 
 describe("tree cover loss tiles", () => {
   it("colours early loss pale yellow and recent loss deep red", () => {
@@ -44,6 +44,24 @@ describe("tree cover loss around a point", () => {
     expect(ha[4]).toBeCloseTo(0.04 + 0.04 * 128 / 255);
     expect(ha[23]).toBeCloseTo(0.04);
     expect(ha.reduce((a, b) => a + b, 0)).toBeCloseTo(0.04 * (2 + 128 / 255));
+  });
+
+  it("counts a district only inside its mask, with the pixel size of its latitude", () => {
+    const px = new Uint8ClampedArray(512 * 512 * 4), mask = new Uint8ClampedArray(512 * 512 * 4);
+    const put = (k: number, share: number, year: number, inside: number) => { px[k * 4] = share; px[k * 4 + 2] = year; px[k * 4 + 3] = 255; mask[k * 4 + 3] = inside; };
+    put(0, 255, 5, 255); put(1, 51, 5, 255); put(2, 255, 5, 0); put(3, 255, 0, 255); // whole, a fifth, outside, no year
+    const ha = new Array<number>(25).fill(0);
+    expect(countMasked(px, mask, 1024, ha)).toBe(true);
+    expect(rowHa(1024, 0)).toBeCloseTo(0.146, 3); // 38.2 m at the equator
+    expect(ha[4]).toBeCloseTo(rowHa(1024, 0) * 1.2);
+    expect(ha.reduce((a, b) => a + b, 0)).toBeCloseTo(ha[4]!);
+    expect(countMasked(px, new Uint8ClampedArray(512 * 512 * 4), 1024, ha)).toBe(false);
+  });
+
+  it("covers a district's box with tiles, unless it is too large", () => {
+    const box = (d: number) => ({ type: "Polygon" as const, coordinates: [[[0.01, 0.01], [d, 0.01], [d, d], [0.01, d], [0.01, 0.01]]] });
+    expect(areaTiles(box(0.3))!.tiles).toEqual([[1024, 1022], [1025, 1022], [1024, 1023], [1025, 1023]]);
+    expect(areaTiles(box(6))).toBeNull();
   });
 
   it("describes the recent trend", () => {

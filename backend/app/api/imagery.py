@@ -60,7 +60,7 @@ async def tile(
 ) -> Response:
     ds = get_dataset(dataset)
     imagery.check(ds, year, render)
-    if z < imagery.MIN_ZOOM or z > imagery.MAX_ZOOM[ds.id] or max(x, y) >= 2**z:
+    if z < imagery.MIN_ZOOM[ds.id] or z > imagery.MAX_ZOOM[ds.id] or max(x, y) >= 2**z:
         return _png(TRANSPARENT_TILE)
 
     cache: Path = get_settings().data_dir / "tiles" / ds.id / str(year) / render / str(z) / str(x)

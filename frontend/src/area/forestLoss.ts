@@ -8,6 +8,8 @@
  * when zoomed out). Earthsift colours them itself: older loss pale yellow,
  * recent loss deep red.
  */
+import type { AoiGeometry } from "../app/types";
+
 export const LOSS_TILES = "https://tiles.globalforestwatch.org/umd_tree_cover_loss/v1.13/dynamic";
 /**
  * The part of that loss caused by fire (Tyukavina et al. 2022, Frontiers in Remote Sensing, updated with
@@ -60,7 +62,8 @@ export const lossTileUrl = (from: number, tiles = LOSS_TILES) => `${tiles}/{z}/{
 const COUNT_ZOOM = 12, TILE = 512;
 const EARTH_M = 40075016.686;
 
-export interface LossHere { radiusKm: number; circleHa: number; byYear: { year: number; ha: number; fire: number }[]; totalHa: number; fireHa: number }
+/** Loss in a circle (`radiusKm` set) or in a whole district (`radiusKm` null). */
+export interface LossHere { radiusKm: number | null; areaHa: number; byYear: { year: number; ha: number; fire: number }[]; totalHa: number; fireHa: number }
 
 /**
  * Add one tile's lost area to `ha` (indexed by year - 2001), counting pixels within `rPix` of the centre.
@@ -81,6 +84,26 @@ export function countLoss(px: Uint8ClampedArray, tileX: number, tileY: number, c
   }
 }
 
+/** One tile's pixels, or null where the server has no loss data (sea, desert). */
+async function tilePixels(source: string, zoom: number, tx: number, ty: number, signal?: AbortSignal): Promise<Uint8ClampedArray | null> {
+  const n = 2 ** zoom;
+  const url = lossTileUrl(LOSS_FIRST, source).replace("{z}", String(zoom)).replace("{x}", String(((tx % n) + n) % n)).replace("{y}", String(ty));
+  const res = await fetch(url, { signal });
+  if (res.status === 404 || res.status === 204) return null;
+  if (!res.ok) throw new Error(`Tree cover loss tile: HTTP ${res.status}`);
+  const ctx = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(await createImageBitmap(await res.blob()), 0, 0);
+  return ctx.getImageData(0, 0, TILE, TILE).data;
+}
+
+function summary(radiusKm: number | null, areaHa: number, ha: number[], fire: number[]): LossHere {
+  // Fire is part of the loss; never let rounding at tile edges show more fire than loss.
+  const byYear = ha.map((v, i) => ({ year: LOSS_FIRST + i, ha: v, fire: Math.min(v, fire[i]!) }));
+  const sum = (k: "ha" | "fire") => byYear.reduce((a, y) => a + y[k], 0);
+  return { radiusKm, areaHa, byYear, totalHa: sum("ha"), fireHa: sum("fire") };
+}
+const noYears = () => new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
+
 /** Tree cover lost each year 2001 to 2025 within `radiusKm` of a point, read from the same tiles as the layer. */
 export async function fetchLossHere(lat: number, lon: number, radiusKm = 5, signal?: AbortSignal): Promise<LossHere> {
   const n = 2 ** COUNT_ZOOM, world = n * TILE;
@@ -89,27 +112,94 @@ export async function fetchLossHere(lat: number, lon: number, radiusKm = 5, sign
   const cy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world;
   const pixelM = (EARTH_M * Math.cos((lat * Math.PI) / 180)) / world;
   const rPix = (radiusKm * 1000) / pixelM;
-  const ha = new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
-  const fire = new Array<number>(LOSS_LAST - LOSS_FIRST + 1).fill(0);
+  const ha = noYears(), fire = noYears();
   const tiles: [number, number][] = [];
   for (let ty = Math.floor((cy - rPix) / TILE); ty <= Math.floor((cy + rPix) / TILE); ty++)
     for (let tx = Math.floor((cx - rPix) / TILE); tx <= Math.floor((cx + rPix) / TILE); tx++) tiles.push([tx, ty]);
   const read = async (source: string, tx: number, ty: number, into: number[]) => {
-    const url = lossTileUrl(LOSS_FIRST, source).replace("{z}", String(COUNT_ZOOM));
-    const res = await fetch(url.replace("{x}", String(((tx % n) + n) % n)).replace("{y}", String(ty)), { signal });
-    if (res.status === 404 || res.status === 204) return; // no loss data in this tile (sea, desert)
-    if (!res.ok) throw new Error(`Tree cover loss tile: HTTP ${res.status}`);
-    const bitmap = await createImageBitmap(await res.blob());
-    const ctx = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true })!;
-    ctx.drawImage(bitmap, 0, 0);
+    const px = await tilePixels(source, COUNT_ZOOM, tx, ty, signal);
     // tx stays unwrapped here, so a circle across the antimeridian still lines up; only the request wraps.
-    countLoss(ctx.getImageData(0, 0, TILE, TILE).data, tx, ty, cx, cy, rPix, (pixelM * pixelM) / 10_000, into);
+    if (px) countLoss(px, tx, ty, cx, cy, rPix, (pixelM * pixelM) / 10_000, into);
   };
   await Promise.all(tiles.flatMap(([tx, ty]) => [read(LOSS_TILES, tx, ty, ha), read(FIRE_TILES, tx, ty, fire)]));
-  // Fire is part of the loss; never let rounding at tile edges show more fire than loss.
-  const byYear = ha.map((v, i) => ({ year: LOSS_FIRST + i, ha: v, fire: Math.min(v, fire[i]!) }));
-  const sum = (k: "ha" | "fire") => byYear.reduce((a, y) => a + y[k], 0);
-  return { radiusKm, circleHa: Math.PI * radiusKm * radiusKm * 100, byYear, totalHa: sum("ha"), fireHa: sum("fire") };
+  return summary(radiusKm, Math.PI * radiusKm * radiusKm * 100, ha, fire);
+}
+
+/**
+ * Whole districts are counted at zoom 11: within 0.4% of the zoom 12 total in Swat and in
+ * Ariquemes, Brazil, with a quarter of the tiles. At zoom 10 up to 14% of the loss has no year.
+ */
+const AREA_ZOOM = 11;
+/** About 400 by 400 km at the equator, 250 by 250 km at 50 degrees north. */
+export const MAX_AREA_TILES = 400;
+
+type Point = [x: number, y: number];
+export interface AreaTiles { rings: Point[][]; tiles: Point[] }
+
+/** A polygon in whole-world pixels at zoom 11 and the tiles its box covers; null when there are too many to read. */
+export function areaTiles(geometry: AoiGeometry): AreaTiles | null {
+  const world = 2 ** AREA_ZOOM * TILE;
+  const rings = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates).flat().map((ring) => ring.map((p): Point => {
+    const s = Math.sin((p[1]! * Math.PI) / 180);
+    return [((p[0]! + 180) / 360) * world, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * world];
+  }));
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of rings.flat()) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  [x0, x1, y0, y1] = [x0, x1, y0, y1].map((v) => Math.floor(v / TILE)) as [number, number, number, number];
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > MAX_AREA_TILES) return null;
+  const tiles: Point[] = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tiles.push([x, y]);
+  return { rings, tiles };
+}
+
+/** Hectares in a zoom 11 pixel of a tile's row. */
+export function rowHa(tileY: number, row: number): number {
+  const world = 2 ** AREA_ZOOM * TILE;
+  const m = EARTH_M / world / Math.cosh(Math.PI * (1 - (2 * (tileY * TILE + row + 0.5)) / world));
+  return (m * m) / 10_000;
+}
+
+/** Add one tile's lost area to `ha`, counting the pixels where the mask is opaque; true when any was found. */
+export function countMasked(px: Uint8ClampedArray, mask: Uint8ClampedArray, tileY: number, ha: number[]): boolean {
+  let found = false;
+  for (let j = 0; j < TILE; j++) {
+    const pixelHa = rowHa(tileY, j);
+    for (let k = j * TILE * 4; k < (j + 1) * TILE * 4; k += 4) {
+      const y = px[k + 2]! - 1;
+      if (px[k + 3] === 0 || mask[k + 3]! < 128 || y < 0 || y >= ha.length) continue;
+      ha[y]! += (pixelHa * px[k]!) / 255;
+      found = true;
+    }
+  }
+  return found;
+}
+
+/** Tree cover lost each year inside a polygon, such as a district; null when it is too large. */
+export async function fetchLossIn(geometry: AoiGeometry, signal?: AbortSignal): Promise<LossHere | null> {
+  const area = areaTiles(geometry);
+  if (!area) return null;
+  const ha = noYears(), fire = noYears();
+  let areaHa = 0;
+  const queue = [...area.tiles];
+  const work = async () => {
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [tx, ty] = next;
+      const ctx = new OffscreenCanvas(TILE, TILE).getContext("2d", { willReadFrequently: true })!;
+      for (const ring of area.rings) { ring.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](x - tx * TILE, y - ty * TILE)); ctx.closePath(); }
+      ctx.fill("evenodd");
+      const mask = ctx.getImageData(0, 0, TILE, TILE).data;
+      let here = 0;
+      for (let k = 3; k < mask.length; k += 4) if (mask[k]! >= 128) here += rowHa(ty, Math.floor(k / 4 / TILE));
+      if (!here) continue; // in the box but outside the district
+      areaHa += here;
+      const px = await tilePixels(LOSS_TILES, AREA_ZOOM, tx, ty, signal);
+      if (!px || !countMasked(px, mask, ty, ha)) continue;
+      const burned = await tilePixels(FIRE_TILES, AREA_ZOOM, tx, ty, signal);
+      if (burned) countMasked(burned, mask, ty, fire);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, work));
+  return summary(null, areaHa, ha, fire);
 }
 
 /** Loss in the last five years against the five before, in words; null when there is too little to compare. */

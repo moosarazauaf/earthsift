@@ -2,6 +2,7 @@
 import { downloadText } from "../analysis/download";
 import { useStore } from "../app/store";
 import { BiomassHere } from "./BiomassHere";
+import { ForestIn } from "./ForestHere";
 import { ForestRank } from "./ForestRank";
 
 export function DistrictCard() {
@@ -34,6 +35,7 @@ export function DistrictCard() {
         }}>Analyse this district</button>
         <button onClick={download}>Download outline (GeoJSON)</button>
       </div>
+      <ForestIn area={district.geometry} place={`${district.name} district`} />
       {/* The point is only a key here: with an area, the mean inside the outline is read. */}
       <BiomassHere lat={first[1]!} lon={first[0]!} place={`${district.name} district`} area={district.geometry} />
       {district.iso3 === "PAK" && <ForestRank code={district.code} name={district.name} />}

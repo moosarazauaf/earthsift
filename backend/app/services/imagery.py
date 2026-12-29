@@ -26,7 +26,8 @@ MOSAIC_TILE = ("https://planetarycomputer.microsoft.com/api/data/v1/mosaic/{sear
                "WebMercatorQuad/{z}/{x}/{y}@1x")
 # Below this zoom one tile needs dozens of scenes; the mosaic service is too
 # slow to be useful there, so the layer simply starts at regional scale.
-MIN_ZOOM = 7
+# Planetary Computer refuses tiles below these levels.
+MIN_ZOOM = {"landsat": 8, "sentinel2": 9}
 MAX_ZOOM = {"landsat": 13, "sentinel2": 14}
 LAYER_MAX_CLOUD = 20
 
@@ -142,7 +143,7 @@ def describe(dataset_id: str, year: int, render: str) -> dict[str, Any]:
         "year": year,
         "render": render,
         "tileUrl": f"/api/imagery/tiles/{dataset.id}/{year}/{render}/{{z}}/{{x}}/{{y}}.png",
-        "minZoom": MIN_ZOOM,
+        "minZoom": MIN_ZOOM[dataset.id],
         "maxZoom": MAX_ZOOM[dataset.id],
         "compositing": (
             f"Mosaic of {year} scenes with at most {LAYER_MAX_CLOUD}% cloud, least cloudy scene "

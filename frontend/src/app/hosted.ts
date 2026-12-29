@@ -48,7 +48,8 @@ const LANDSAT_OFFSET = -0.2;
 const S2_OFFSET_DN = 1000;
 const S2_OFFSET_START_YEAR = 2022;
 const LAYER_MAX_CLOUD = 20;
-const MIN_ZOOM = 7;
+// Planetary Computer refuses tiles below these levels.
+const MIN_ZOOM: Record<DatasetId, number> = { landsat: 8, sentinel2: 9 };
 const MAX_ZOOM: Record<DatasetId, number> = { landsat: 13, sentinel2: 14 };
 const FIRST_YEAR: Record<DatasetId, number> = { landsat: 1982, sentinel2: 2016 };
 const LANDSAT7_NOTE =
@@ -169,7 +170,7 @@ export const hosted = {
       year,
       render,
       tileUrl: `${PC}/${search}/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?${tileQuery(dataset, year, render)}`,
-      minZoom: MIN_ZOOM,
+      minZoom: MIN_ZOOM[dataset],
       maxZoom: MAX_ZOOM[dataset],
       compositing: `Mosaic of ${year} scenes with at most ${LAYER_MAX_CLOUD}% cloud, least cloudy scene on top. Scenes are not cloud-masked per pixel, so some cloud can remain.`,
       note: dataset === "landsat" && year === 2012 ? LANDSAT7_NOTE : null,
