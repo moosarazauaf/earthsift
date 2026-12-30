@@ -5,6 +5,10 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.82] - 2026-12-30
+
+- The tree cover loss of a district is now given as a share of the tree cover it had in 2000, as in the 5 km forest card, instead of a share of all its land and water, so the two can be compared. The tree cover of 2000 is sampled from 120 rows of the Hansen file across the district; against 960 rows it was within 1.5% in Swat, Butte County and Ariquemes. It is also in the CSV.
+
 ## [0.2.0-alpha.81] - 2026-12-29
 
 - The district card can now count the tree cover lost in the whole district each year from 2001 to 2025, anywhere in the world: the total, the share that burned, the worst year, whether loss is speeding up, a chart and a CSV. It reads the same Global Forest Watch tiles as the map layer, one zoom level coarser than the 5 km count; totals agreed within 0.4% in Swat, Pakistan, and Ariquemes, Brazil. Very large districts are not counted whole.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { circleRows, coveredLat, fetchTreeCover2000, hansenTile } from "./treeCover";
+import { areaRows, circleRows, coveredLat, fetchTreeCover2000, hansenTile } from "./treeCover";
 
 describe("tree cover 2000 files", () => {
   it("names the 10° file by its north-west corner", () => {
@@ -15,6 +15,15 @@ describe("tree cover 2000 files", () => {
     // Svalbard's north tip and Antarctica: any request would fail, so a quick 0 proves none was made.
     expect(await fetchTreeCover2000(80.5, 20)).toBe(0);
     expect(await fetchTreeCover2000(-75, 0)).toBe(0);
+  });
+
+  it("samples a district only inside its outline, leaving out holes and cutting at file edges", () => {
+    const box = (w: number, s: number, e: number, n: number) => [[w, s], [e, s], [e, n], [w, n], [w, s]];
+    const rows = areaRows({ type: "MultiPolygon", coordinates: [[box(9, 1, 11, 5), box(9.2, 2, 9.4, 4)], [box(12, 1, 13, 2)]] }, 4);
+    const at = (lat: number) => rows.filter((r) => r.lat === lat).map((r) => [r.tile, r.west, r.east]);
+    expect(at(1.5)).toEqual([["10N_000E", 9, 10], ["10N_010E", 10, 11], ["10N_010E", 12, 13]]);
+    expect(at(2.5)).toEqual([["10N_000E", 9, 9.2], ["10N_000E", 9.4, 10], ["10N_010E", 10, 11]]);
+    expect(at(4.5)).toHaveLength(2);
   });
 
   it("samples rows across the circle and cuts them at file edges", () => {
