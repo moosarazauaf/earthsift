@@ -5,6 +5,10 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.83] - 2026-12-31
+
+- The districts in the list of Pakistan's forest districts can be pressed: the map moves to the district, outlines it and opens its card. The list stays open, so districts can be compared one after another.
+
 ## [0.2.0-alpha.82] - 2026-12-30
 
 - The tree cover loss of a district is now given as a share of the tree cover it had in 2000, as in the 5 km forest card, instead of a share of all its land and water, so the two can be compared. The tree cover of 2000 is sampled from 120 rows of the Hansen file across the district; against 960 rows it was within 1.5% in Swat, Butte County and Ariquemes. It is also in the CSV.

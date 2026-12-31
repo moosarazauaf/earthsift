@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it, vi } from "vitest";
 
 import type { AoiGeometry } from "../app/types";
-import { contains, filesCovering } from "./districts";
+import { contains, districtByCode, filesCovering } from "./districts";
+import ranked from "./pakistan-forests.json";
 
 const square = (w: number, s: number, e: number, n: number) => [[w, s], [e, s], [e, n], [w, n], [w, s]];
 
@@ -17,6 +20,13 @@ describe("finding a district by position", () => {
     const islands: AoiGeometry = { type: "MultiPolygon", coordinates: [[square(0, 0, 1, 1)], [square(5, 5, 6, 6)]] };
     expect(contains(islands, 5.5, 5.5)).toBe(true);
     expect(contains(islands, 3, 3)).toBe(false);
+  });
+
+  it("finds every ranked forest district by its code", async () => {
+    vi.stubGlobal("fetch", async () => new Response(readFileSync("public/data/districts/PAK.json")));
+    for (const d of ranked) expect(await districtByCode("PAK", d.code)).toMatchObject({ code: d.code, name: d.name, iso3: "PAK" });
+    expect(await districtByCode("PAK", -1)).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it("opens only the country files whose box holds the point, the searched country first", () => {

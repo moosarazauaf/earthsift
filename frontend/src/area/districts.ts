@@ -57,6 +57,12 @@ function load<T>(cache: Map<string, Promise<T>>, name: string): Promise<T> {
   return hit;
 }
 
+/** A district by its GAUL code, from one country's file. */
+export async function districtByCode(iso3: string, code: number): Promise<District | null> {
+  const hit = (await load(files, iso3)).features.find((f) => f.properties.code === code);
+  return hit ? { ...hit.properties, iso3, geometry: hit.geometry } : null;
+}
+
 /** The GAUL district containing the point, or null over the sea or where GAUL has none. */
 export async function districtAt(lon: number, lat: number, country?: string): Promise<District | null> {
   index ??= fetch(`${BASE}index.json`).then((r) => r.json() as Promise<Record<string, Bounds>>).catch((e: unknown) => {
