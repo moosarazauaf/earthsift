@@ -23,7 +23,7 @@ import { bufferGeometry, geometryInfo, toGeoJson, toKml } from "../area/gis";
 import { TERRAIN_KINDS, type TerrainKind, terrainOverlay } from "../area/terrainMap";
 import { startTimelapse } from "../ui/timelapse";
 import { CO2_PER_C } from "../engine/carbon";
-import { WORLDCOVER } from "../engine/cover";
+import { WORLDCOVER, coarseNote } from "../engine/cover";
 import type { BarChartSpec } from "../ui/Figure";
 import { EARTH_LAYERS } from "../globe/earthToday";
 import { geometryBounds } from "../globe/Globe";
@@ -349,7 +349,7 @@ async function landCover(a: Record<string, unknown>): Promise<ToolResult> {
     result: JSON.stringify({ area: area.label, classes: lines }),
     say: `Land cover of ${area.label}: ${top.map((c) => `${c.name.toLowerCase()} ${Math.round(c.share * 100)}%`).join(", ")}. It is on the map and in the overview.`,
     card: {
-      kind: "facts", title: `Land use and land cover, ${area.label}`, lines: [...lines, `ESA WorldCover 2021, read at ${cover.resolution} m; about 77% overall accuracy, so small classes are rough.`], findings: [],
+      kind: "facts", title: `Land use and land cover, ${area.label}`, lines: [...lines, `ESA WorldCover 2021, read at ${cover.resolution} m; about 77% overall accuracy, so small classes are rough.${coarseNote(cover.resolution)}`], findings: [],
       chart: {
         title: `Land use and land cover, ${area.label}`, unit: "% of area", horizontal: true,
         bars: cover.shares.filter((c) => c.share >= 0.005).map((c) => ({ label: c.name, value: c.share * 100, colour: `rgb(${(WORLDCOVER[c.code]?.colour ?? [128, 128, 128]).join(",")})` })),

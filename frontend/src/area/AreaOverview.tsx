@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 
+import { downloadText } from "../analysis/download";
 import { atLink, formatArea, formatLatLon } from "../app/logic";
 import { type AreaTab, useStore } from "../app/store";
 import { deviceProfile, exposureInBrowser, landCoverInBrowser, PIXEL_BUDGET, populationInBrowser } from "../engine/client";
@@ -12,7 +13,7 @@ import { type PopulationResult, formatPeople } from "../engine/population";
 import { type CountryFacts, type FoodSecurity, type RainAnomaly, fetchCountryFacts, fetchFoodSecurity, fetchRainAnomaly } from "./official";
 import { type District, districtAt } from "./districts";
 import { type Satellite, fetchSatellites, nextPasses } from "../globe/satellites";
-import { WORLDCOVER } from "../engine/cover";
+import { WORLDCOVER, coarseNote, coverCsv } from "../engine/cover";
 import { projectAoi } from "../engine/geo";
 import { corroborate } from "../news/corroborate";
 import { HAZARD_INFO, ago } from "../news/hazards";
@@ -330,24 +331,26 @@ function LandCover() {
       {!cover && !error && <p className="muted" role="status">Reading the ESA WorldCover map…</p>}
       {cover && (
         <>
-          <ul className="cover-bars">
-            {cover.shares.slice(0, 7).map((c) => {
+          <ul className="cover-bars with-area">
+            {cover.shares.map((c) => {
               const rgb = WORLDCOVER[c.code]?.colour ?? [128, 128, 128];
               return (
                 <li key={c.code}>
                   <span className="swatch" style={{ background: `rgb(${rgb.join(",")})` }} aria-hidden="true" />
                   <span className="name">{c.name}</span>
                   <span className="bar"><i style={{ width: `${Math.max(1, c.share * 100)}%` }} /></span>
-                  <span className="pct">{Math.round(c.share * 100)}%</span>
+                  <span className="pct">{c.ha < 10 ? formatArea(c.ha) : `${Math.round(c.ha).toLocaleString("en")} ha`}</span>
+                  <span className="pct">{c.share < 0.005 ? "<1" : Math.round(c.share * 100)}%</span>
                 </li>
               );
             })}
           </ul>
+          <button onClick={() => downloadText(`earthsift-land-cover-${aoi.label.replace(/[^\w-]+/g, "_")}.csv`, "text/csv", coverCsv(aoi.label, cover.shares, cover.resolution))}>Download land cover (CSV)</button>
           <label className="check">
             <input type="checkbox" checked={show} onChange={(e) => set({ showCover: e.target.checked })} />
             <span>Show the land-cover map on the globe</span>
           </label>
-          <p className="muted">ESA WorldCover 2021, read at {cover.resolution} m. A classification with a reported overall accuracy of about 77%.</p>
+          <p className="muted">ESA WorldCover 2021, read at {cover.resolution} m. A classification with a reported overall accuracy of about 77%.{coarseNote(cover.resolution)}</p>
         </>
       )}
     </section>

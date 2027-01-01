@@ -5,6 +5,11 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.84] - 2027-01-01
+
+- The land cover section of the area page now gives the area of each class as well as its share, lists every class instead of the seven largest, writes small classes as "<1%" instead of "0%", and can be downloaded as a CSV with its source and accuracy.
+- Fixed: land cover of large areas undercounted small classes, because it was counted on a coarse version of the map that keeps only the commonest class of each block. It is now counted on a finer grid. In Swat, against the full 10 m map, water was 22% too low, built-up 18% and shrubland 48%; they are now within about 2%, 2% and 8%. Sentri's answers and the comparison of two places use the same count. Areas still read at 80 m or coarser say that small classes come out too low.
+
 ## [0.2.0-alpha.83] - 2026-12-31
 
 - The districts in the list of Pakistan's forest districts can be pressed: the map moves to the district, outlines it and opens its card. The list stays open, so districts can be compared one after another.

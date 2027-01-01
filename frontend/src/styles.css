@@ -418,6 +418,7 @@ kbd { font: 600 10px/1 var(--mono); padding: 2px 5px; border: 1px solid var(--li
 .weight.heavy { color: var(--amber); }
 .cover-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .cover-bars li { display: grid; grid-template-columns: 10px 1fr 80px 34px; gap: 6px; align-items: center; font-size: 12px; }
+.cover-bars.with-area li { grid-template-columns: 10px 1fr 52px 84px 34px; }
 .cover-bars .swatch { width: 10px; height: 10px; border-radius: 2px; }
 .cover-bars .bar { height: 6px; background: var(--hover); border-radius: 3px; overflow: hidden; }
 .cover-bars .bar i { display: block; height: 100%; background: var(--cyan); }
