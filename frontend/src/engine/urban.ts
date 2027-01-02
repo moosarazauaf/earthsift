@@ -15,7 +15,7 @@ import { readOntoGrid } from "./raster";
 import { linearTrend } from "./water";
 
 const STAC_SEARCH = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
-const COLLECTION = "io-lulc-annual-v02";
+export const COLLECTION = "io-lulc-annual-v02";
 const NATIVE_RES = 10;
 export const FIRST_YEAR = 2017;
 export const LAST_YEAR = 2023;
@@ -80,6 +80,23 @@ export function losses(first: Uint8Array, last: Uint8Array, mask: Uint8Array, pi
   return conversions(last, first, mask, pixelHa, focus);
 }
 
+/** The annual map files over a box between two years; several can cover one year near zone edges. */
+export async function lulcTiles(bbox: number[], firstYear: number, lastYear: number, signal?: AbortSignal): Promise<{ year: number; epsg: number; href: string }[]> {
+  const response = await fetch(STAC_SEARCH, {
+    method: "POST", signal, headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collections: [COLLECTION], bbox, limit: 100 }),
+  });
+  if (!response.ok) throw new Error("The land-cover catalogue is temporarily unavailable.");
+  const features = ((await response.json()) as { features: { properties: Record<string, unknown>; assets: Record<string, { href: string }> }[] }).features;
+  return features
+    .map((f) => ({
+      year: Number(String(f.properties.start_datetime ?? "").slice(0, 4)),
+      epsg: Number(f.properties["proj:epsg"]),
+      href: f.assets.data?.href ?? "",
+    }))
+    .filter((t) => t.href && t.year >= firstYear && t.year <= lastYear);
+}
+
 export async function runUrban(request: UrbanRequest, hooks: EngineHooks) {
   const focus = request.focus ?? BUILT;
   const focusName = CLASSES[focus]!.name;
@@ -89,19 +106,7 @@ export async function runUrban(request: UrbanRequest, hooks: EngineHooks) {
   const pixelHa = grid.res ** 2 / M2_PER_HA;
 
   hooks.progress({ stage: "ACQUIRING_DATA", done: 0, total: 1, detail: "Finding the land-cover maps" });
-  const response = await fetch(STAC_SEARCH, {
-    method: "POST", signal: hooks.signal, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ collections: [COLLECTION], bbox: aoi.lonLatBounds, limit: 100 }),
-  });
-  if (!response.ok) throw new Error("The land-cover catalogue is temporarily unavailable.");
-  const features = ((await response.json()) as { features: { properties: Record<string, unknown>; assets: Record<string, { href: string }> }[] }).features;
-  const tiles = features
-    .map((f) => ({
-      year: Number(String(f.properties.start_datetime ?? "").slice(0, 4)),
-      epsg: Number(f.properties["proj:epsg"]),
-      href: f.assets.data?.href ?? "",
-    }))
-    .filter((t) => t.href && t.year >= request.firstYear && t.year <= request.lastYear);
+  const tiles = await lulcTiles(aoi.lonLatBounds, request.firstYear, request.lastYear, hooks.signal);
   const years = [...new Set(tiles.map((t) => t.year))].sort();
   if (years.length < 2) throw new Error("Fewer than two years of land-cover maps cover this area.");
 

@@ -5,6 +5,10 @@ All notable changes are recorded here. Versions follow
 
 ## [Unreleased]
 
+## [0.2.0-alpha.85] - 2027-01-02
+
+- The land cover section of the area page can now show what the land changed into between 2017 and 2023, such as crops into built area: the largest changes, each with the change the other way as a sign of map error, the gain or loss of each class, and every pair of classes as a CSV. It counts the yearly Impact Observatory maps that UrbanEye and ForestEye already use.
+
 ## [0.2.0-alpha.84] - 2027-01-01
 
 - The land cover section of the area page now gives the area of each class as well as its share, lists every class instead of the seven largest, writes small classes as "<1%" instead of "0%", and can be downloaded as a CSV with its source and accuracy.

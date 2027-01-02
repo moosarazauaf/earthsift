@@ -6,10 +6,11 @@ import type { BiomassSums, CarbonRequest, SoilSums } from "./carbon";
 import type { AnalysisResult, Overlay } from "../app/types";
 import type { Progress } from "./common";
 import type { EngineResult, WorkerMessage, WorkerRequest } from "./worker";
+import type { Transitions, TransitionsRequest } from "./transitions";
 import type { CoverRequest, CoverResult } from "./cover";
 import type { ExposureRequest, ExposureResult, PopulationRequest, PopulationResult } from "./population";
 
-export const SOFTWARE_VERSION = "0.2.0-alpha.84";
+export const SOFTWARE_VERSION = "0.2.0-alpha.85";
 export type Quality = "fast" | "balanced" | "detailed";
 
 export interface DeviceProfile {
@@ -127,7 +128,7 @@ function countJob<T>(job: WorkerRequest): { promise: Promise<T>; cancel: () => v
       if (message.type === "error") { finished = true; worker.terminate(); reject(new Error(message.message)); }
       else { release(); resolve(message.result as unknown as T); }
     };
-    worker.onerror = () => { finished = true; worker.terminate(); reject(new Error("The population grid could not be read.")); };
+    worker.onerror = () => { finished = true; worker.terminate(); reject(new Error("The maps could not be read.")); };
   });
   worker.postMessage(job);
   // A finished worker may already be counting something else, so a late cancel must not stop it.
@@ -140,6 +141,9 @@ export const populationInBrowser = (request: PopulationRequest) => countJob<Popu
 export const exposureInBrowser = (request: ExposureRequest) => countJob<ExposureResult>({ kind: "exposure", request });
 /** Biomass carbon in an area (Harmonized Global Biomass, 2010). */
 export const carbonInBrowser = (request: CarbonRequest) => countJob<{ biomass: BiomassSums; soil: SoilSums | null; soilError: string | null; areaHa: number }>({ kind: "carbon", request });
+
+/** What land changed into between the first and last yearly land-cover map. */
+export const transitionsInBrowser = (request: TransitionsRequest) => countJob<Transitions>({ kind: "transitions", request });
 
 export function landCoverInBrowser(request: CoverRequest): { promise: Promise<{ shares: CoverResult["shares"]; resolution: number; overlay: Overlay }>; cancel: () => void } {
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });

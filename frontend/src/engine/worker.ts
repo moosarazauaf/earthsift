@@ -12,6 +12,7 @@ import type { EngineHooks, Progress } from "./common";
 import { type BrowserFloodRequest, runFlood } from "./flood";
 import { type ExposureRequest, type PopulationRequest, runExposure, runPopulation } from "./population";
 import { type SeriesRequest, runSeries } from "./series";
+import { type TransitionsRequest, runTransitions } from "./transitions";
 import { type UrbanRequest, runUrban } from "./urban";
 import { type WaterRequest, runWater } from "./water";
 
@@ -27,7 +28,8 @@ export type WorkerRequest =
   | { kind: "disturbance"; request: DisturbanceRequest }
   | { kind: "population"; request: PopulationRequest }
   | { kind: "exposure"; request: ExposureRequest }
-  | { kind: "carbon"; request: CarbonRequest };
+  | { kind: "carbon"; request: CarbonRequest }
+  | { kind: "transitions"; request: TransitionsRequest };
 
 export type EngineResult =
   | Awaited<ReturnType<typeof runWater>>
@@ -74,6 +76,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       : job.kind === "population" ? (await runPopulation(job.request, hooks)) as unknown as EngineResult
       : job.kind === "exposure" ? (await runExposure(job.request, hooks)) as unknown as EngineResult
       : job.kind === "carbon" ? (await runCarbon(job.request, hooks)) as unknown as EngineResult
+      : job.kind === "transitions" ? (await runTransitions(job.request, hooks)) as unknown as EngineResult
       : await runFlood(job.request, hooks);
     post({ type: "done", result });
   } catch (error) {
@@ -81,7 +84,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     post({
       type: "error",
       message: offline
-        ? `${event.data.kind === "population" || event.data.kind === "exposure" ? "The population grid" : event.data.kind === "carbon" ? "The carbon maps" : event.data.kind === "cover" ? "The land-cover map" : "Satellite imagery"} could not be reached. Check your connection and try again.`
+        ? `${event.data.kind === "population" || event.data.kind === "exposure" ? "The population grid" : event.data.kind === "carbon" ? "The carbon maps" : event.data.kind === "cover" || event.data.kind === "transitions" ? "The land-cover map" : "Satellite imagery"} could not be reached. Check your connection and try again.`
         : error instanceof Error ? error.message : "Analysis could not be completed.",
     });
   }

@@ -12,6 +12,7 @@ import { deviceProfile, exposureInBrowser, landCoverInBrowser, PIXEL_BUDGET, pop
 import { type PopulationResult, formatPeople } from "../engine/population";
 import { type CountryFacts, type FoodSecurity, type RainAnomaly, fetchCountryFacts, fetchFoodSecurity, fetchRainAnomaly } from "./official";
 import { type District, districtAt } from "./districts";
+import { LandChange } from "./LandChange";
 import { type Satellite, fetchSatellites, nextPasses } from "../globe/satellites";
 import { WORLDCOVER, coarseNote, coverCsv } from "../engine/cover";
 import { projectAoi } from "../engine/geo";
@@ -351,6 +352,7 @@ function LandCover() {
             <span>Show the land-cover map on the globe</span>
           </label>
           <p className="muted">ESA WorldCover 2021, read at {cover.resolution} m. A classification with a reported overall accuracy of about 77%.{coarseNote(cover.resolution)}</p>
+          <LandChange />
         </>
       )}
     </section>

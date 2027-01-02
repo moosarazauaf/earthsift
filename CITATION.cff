@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/moosarazauaf/earthsift"
 url: "https://moosarazauaf.github.io/earthsift/"
 license: MIT
-version: "0.2.0-alpha.84"
-date-released: 2027-01-01
+version: "0.2.0-alpha.85"
+date-released: 2027-01-02
 keywords:
   - remote sensing
   - change detection

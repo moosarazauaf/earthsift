@@ -418,6 +418,10 @@ kbd { font: 600 10px/1 var(--mono); padding: 2px 5px; border: 1px solid var(--li
 .weight.heavy { color: var(--amber); }
 .cover-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .cover-bars li { display: grid; grid-template-columns: 10px 1fr 80px 34px; gap: 6px; align-items: center; font-size: 12px; }
+.land-change h4 { margin: 10px 0 2px; font-size: 13px; }
+.land-change ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; font-size: 12px; }
+.land-change .mono { float: right; }
+.land-change .totals { gap: 2px; padding-top: 6px; border-top: 1px solid var(--line); }
 .cover-bars.with-area li { grid-template-columns: 10px 1fr 52px 84px 34px; }
 .cover-bars .swatch { width: 10px; height: 10px; border-radius: 2px; }
 .cover-bars .bar { height: 6px; background: var(--hover); border-radius: 3px; overflow: hidden; }
